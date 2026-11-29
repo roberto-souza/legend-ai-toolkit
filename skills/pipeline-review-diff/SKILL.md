@@ -59,6 +59,7 @@ description: |
 1. Percorra **cada** critério de aceite pelo **método declarado** em `— verify:` e diga se está atendido, com a evidência (saída do comando, arquivo:linha ou nome do teste); não atendido é BLOCKER. Método que você não executa com as suas ferramentas (captura em aparelho ou navegador) ou que escreveria no repositório: não rode, diga isso e confira o critério por leitura, com arquivo:linha; isso não é NOT MET por si.
 2. Percorra **cada** cenário de teste da spec, cenário de erro incluído, e confirme que existe um teste correspondente; o cenário com o marcador de verificação de `.claude/pipeline/ticket.md` é cumprido pela evidência anotada, não por teste.
 3. Com `gate.tests: false` esta seção é a mais importante do laudo: não peça teste nem trate a ausência dele como achado; diga **por leitura** qual caminho do código atende cada cenário, com arquivo:linha; cenário sem caminho identificável no diff é achado. Detalhe: `.claude/pipeline/core/profile-schema.md`, seção "`gate`".
+4. Ticket com `Design page:` no `### Expected behavior` e diff de tela: o prompt traz os PNG de referência e o JSX de cada artboard. Confira por leitura que o código monta o que o desenho mostra (elementos, ordem, textos, estados, tokens); divergência visível sem item no `## Decisions` do PR é IMPORTANT, com o artboard e o arquivo:linha. O que só a tela rodando mostra (pixel, quebra de linha) fica para a validação de tela, nunca vira achado.
 
 **2. Desvio de escopo.**
 

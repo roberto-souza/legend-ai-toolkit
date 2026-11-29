@@ -13,7 +13,7 @@ em `FALHA`, senão `DOCTOR: RED — <n> falhas`. `AVISO` não conta para o vered
 
 O schema de referência é `.claude/pipeline/core/profile-schema.md`.
 
-Os itens 3–6 e as linhas marcadas `(Passo 2)` dos itens 23, 24, 27 e 30 rodam as recusas de `.claude/skills/pipeline-project-profile/SKILL.md`, seção "Passo 2 — Conferir", sem parar nelas: cada recusa é `FALHA` que nomeia a chave e nunca repete o valor.
+Os itens 3–6 e as linhas marcadas `(Passo 2)` dos itens 23, 24, 27, 30 e 31 rodam as recusas de `.claude/skills/pipeline-project-profile/SKILL.md`, seção "Passo 2 — Conferir", sem parar nelas: cada recusa é `FALHA` que nomeia a chave e nunca repete o valor.
 
 1. **Core local.** Existem as sete `.claude/skills/pipeline-{project-profile,github-tickets,write-ticket,execute-ticket,review-diff,security-audit,maestro}/SKILL.md`,
    os quatro `.claude/skills/pipeline-maestro/roles/{executor,validador-api,validador-ui,ux}.md`, os quatro `.claude/agents/pipeline-{ticket-writer,implementer,reviewer,security-reviewer}.md` e os seis `.claude/pipeline/core/{principles,profile-schema,seals-reference,ux-reference,format,entrada}.md`.
@@ -141,6 +141,7 @@ Os itens 3–6 e as linhas marcadas `(Passo 2)` dos itens 23, 24, 27 e 30 rodam 
       `team.roles.ux.siblings` "UX sem telas irmãs"; sem `team.roles.illustrator` "sem ilustrador no Maestri";
     - `team.roles.illustrator` declarado sem `landing:` no profile → `AVISO` "ilustrador sem módulo de landing; ninguém o
       recruta".
+    - `team.roles.designer` declarado sem `design:` no profile → `AVISO` "designer sem `design:`; ninguém o recruta".
 24. **Selos (`seals`).** `FALHA` com a ação se faltar: `.claude/pipeline/core/seals.md` e `pipeline-gate.mjs`; em
     `.claude/settings.json`, `hooks.PreToolUse` com `Bash` e com `Write|Edit|MultiEdit|NotebookEdit` chamando
     `pipeline-gate.mjs hook`, e `hooks.UserPromptSubmit` chamando `authorize`; `node -e "import('yaml')"` resolvendo;
@@ -240,3 +241,21 @@ Os itens 3–6 e as linhas marcadas `(Passo 2)` dos itens 23, 24, 27 e 30 rodam 
       prompt 02-atualizar".
 
     Comandos, da raiz do repositório (bash): `.claude/skills/pipeline-doctor/reference/comandos.md`, seção "Triagem (item 30)".
+
+31. **Desenho (`design`).** Sem `design:` no profile → `OK`, com a nota "sem desenho antes do ticket". Com `design:`,
+    `FALHA` e `AVISO` nomeiam a chave, o arquivo ou a página:
+    - (Passo 2) as recusas de `design` e, com `team:`, a de `team.roles.designer` ausente;
+    - o MCP responde: **uma** chamada, `get_basic_info` do servidor `<design.mcp>` com o id do arquivo de `<design.file>`
+      (só leitura; o doctor não desenha, então dispensa o `get_guide`). Ferramentas do servidor ausentes da sessão → `FALHA`
+      "servidor MCP `<design.mcp>` ausente nesta sessão", ação "instalar pelo README do toolkit, seção do desenho"; erro ou
+      sem resposta → `FALHA` "o MCP não responde", ação "abrir a ferramenta de design com o arquivo do projeto"; resposta de
+      outro arquivo → `FALHA` com o nome que veio;
+    - cada valor de `design.pages`, e `design.foundations` quando declarada, é uma página da resposta → senão `FALHA`
+      "página ausente no arquivo: <página>";
+    - `.claude/skills/pipeline-maestro/roles/designer.md`, `.claude/skills/pipeline-maestro/reference/designer.md` e
+      `.claude/skills/pipeline-write-ticket/reference/desenho.md` existem → senão `FALHA` com o arquivo, ação "reinstale pelo
+      prompt 02-atualizar";
+    - `<design.references>` inexistente → `AVISO` ("o designer cria na primeira demanda");
+    - com `team:` e sem `team.capture` → `AVISO` "desenho sem `team.capture`: a validação de tela segue com nota de UX; a
+      conformidade com o desenho é a leitura única da ferramenta de captura";
+    - nota `OK`: sem `team:`, "sem time: o `/pipeline-ticket` desenha pelo papel do designer".

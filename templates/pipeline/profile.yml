@@ -62,6 +62,7 @@ security:
 #   dev: { up: <comando que sobe os apps> }
 #   credentials: { file: .env, keys: [<VARIAVEL>] }
 #   capture: { command: "<ferramenta de captura com {scenarios}, {sha}, {out} e {root}>" } # opcional (.claude/pipeline/core/capture.md)
+#   # com design: (abaixo), roles ganha designer: { tool: …, model: …, command: … }
 
 # Opcional: tipos de PR por caminho, para os selos de validação (.claude/pipeline/core/seals.md).
 # seals:
@@ -86,3 +87,13 @@ security:
 # deste arquivo, e o servidor MCP do provedor no .mcp.json do projeto, sem token.
 # observability:
 #   provider: sentry
+
+# Opcional: desenho antes do ticket na ferramenta de design, pelo MCP dela (schema, seção `design`); com team:, exige
+# team.roles.designer. A conformidade com o desenho na validação de tela exige team.capture.
+# design:
+#   tool: paper
+#   mcp: <nome do servidor MCP>
+#   file: https://app.paper.design/file/<id>
+#   pages: { <app>: <nome da página no arquivo> }
+#   foundations: <nome da página dos tokens e componentes base> # opcional
+#   references: <pasta do desenho aprovado de cada demanda, relativa à raiz>

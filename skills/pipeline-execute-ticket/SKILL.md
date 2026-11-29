@@ -82,6 +82,7 @@ description: |
 6. Defeito achado no caminho se conserta neste PR como item de `Also fixed` (nunca issue, follow-up ou card); arquivo extra sem esse item é desvio de escopo. Arquivo tocado sai no padrão declarado em `rules.md`; o que não tocou fica fora.
 7. Só dois freios, que viram pergunta ao humano (`AskUserQuestion`, opção recomendada primeiro), nunca card; o do implementador volta no "Open questions" dele: (1) **decisão que não é sua** (regra de negócio que ninguém fixou, comportamento combinado que muda, algo do "Out"); (2) **correção maior que o ticket** (passaria de ~400 linhas de diff, ou cai numa `<issues.titleUnit>` que o campo de unidade não declara). A resposta vira item de `Also fixed` ou de `## Decisions`.
 8. Mudou o módulo → atualize o module map no mesmo PR; mudança estrutural → atualize também `README.md` e `<knowledge.projectInstructions>`.
+9. Ticket com `Design page:` (`design:` no profile): leia os artboards pelo MCP, só leitura, e ponha os JSX e os PNG no brief; desenho que o código não cumpre é o freio (1). Leia `.claude/skills/pipeline-execute-ticket/reference/implementacao.md`, seção "Desenho do ticket", e siga os passos.
 
 ### 4.2 — O brief e a delegação
 
@@ -139,7 +140,7 @@ description: |
 ### Revisão delta (correção depois do PR)
 
 1. Vale para toda correção pedida depois que o PR existe (`REPROVADO`, `AJUSTAR`, review humano, CI vermelho com `gate.ci: checks`), antes do push; a correção em si segue a Fase 4.
-2. Antes de mandar a correção, conte as voltas da tela que ela toca (por tela e por PR; revisão anterior ao PR não conta). Sob o maestro a conta é dele: use o `k` de `volta <k> da tela <rota>`; fora do Maestri, conte na sessão. 3ª volta da mesma tela → pare de remendar: mockup HTML como Artifact, aprovação do humano (sob o maestro, `TRAVADO: <motivo>` com o link) e só então a correção, com o mockup no brief e no `## Decisions`; depois, as voltas se corrigem contra ele. Leia `.claude/skills/pipeline-execute-ticket/reference/review-gate.md`, seção "Contagem das voltas de tela", e siga os passos.
+2. Antes de mandar a correção, conte as voltas da tela que ela toca (por tela e por PR; revisão anterior ao PR não conta). Sob o maestro a conta é dele: use o `k` de `volta <k> da tela <rota>`; fora do Maestri, conte na sessão. 3ª volta da mesma tela → pare de remendar: mockup HTML como Artifact, aprovação do humano (sob o maestro, `TRAVADO: <motivo>` com o link) e só então a correção, com o mockup no brief e no `## Decisions`; depois, as voltas se corrigem contra ele. Com `Design page:` no ticket não há mockup: toda volta corrige contra o desenho, e mudança dele volta ao designer. Leia `.claude/skills/pipeline-execute-ticket/reference/review-gate.md`, seção "Contagem das voltas de tela", e siga os passos.
 3. Cabeça selada, revisor da correção, teto e aprovação: leia `.claude/skills/pipeline-execute-ticket/reference/review-gate.md`, seção "Revisão delta: passos" (3 a 6), e siga os passos.
 
 ## Fase 6 — Validação e PR

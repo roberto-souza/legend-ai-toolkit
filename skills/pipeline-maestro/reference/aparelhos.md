@@ -55,3 +55,12 @@ O critério está em `<knowledge.verification>`, seção "PR de app"; aqui fica 
 14. Leia a resposta por `.claude/skills/pipeline-maestro/roles/validador-ui.md`, seção "Resposta". `TRAVADO` → resolva com o usuário e redespache a partir do passo, sem achado; lista vazia ou erro ao abrir na branch certa → apague os dados ou reinstale pelo `build` e redespache, sem achado. Detalhe: `.claude/skills/pipeline-maestro/reference/aparelhos.md`, seção "Banco local de outra branch".
 15. Confira `stamped pipeline/screen …`; ausente ou de erro → pare: parágrafo **Resposta sem selo.** de `.claude/skills/pipeline-maestro/SKILL.md`, seção "Roteamento por tipo de PR".
 16. Com `APROVADO` e `<team.roles.ux>` declarado, siga `.claude/skills/pipeline-maestro/SKILL.md`, seção "Validação de UX", com as capturas do app.
+
+## Passos da validação de app
+
+Passos de `.claude/skills/pipeline-maestro/SKILL.md`, seção "Validação de app", com `<gate>` o `node <raiz do checkout principal>/.claude/pipeline/core/pipeline-gate.mjs`. Sem `<team.devices>`, não há passo: o motivo fica registrado no roteamento.
+
+1. Leia `<knowledge.verification>`, seção "PR de app", e a seção "Roteiro de app" desta página, e siga os passos (ambiente, `build` ou bundler pelo `udid` de `## Decisões`, `launch`, ações por ref ou `testID`, digitação, `offline`/`online`, temas, efeito fora do app, selo).
+2. Prepare o ambiente por `.claude/skills/pipeline-maestro/SKILL.md`, seção "PR aberto pelo executor", e escreva o roteiro como em "Roteiro de app"; o selo `<gate> stamp screen --pr <pr> --sha <sha> --evidence "<…>"` é o último passo, só no sucesso (com navegador e aparelho no PR, só no último roteiro).
+3. Envie `maestri ask "[VALIDADOR UI] <team.roles.validatorUi.tool>" "<roteiro>"` e leia a resposta por `.claude/skills/pipeline-maestro/roles/validador-ui.md`, seção "Resposta". `TRAVADO` → resolva com o usuário e redespache a partir do passo; lista vazia ou erro ao abrir → apague os dados ou reinstale pelo `build` e redespache, sem achado.
+4. Confira `stamped pipeline/screen …` (parágrafo **Resposta sem selo.** de `.claude/skills/pipeline-maestro/SKILL.md`, seção "Roteamento por tipo de PR"); com `APROVADO` e `<team.roles.ux>`, siga `.claude/skills/pipeline-maestro/SKILL.md`, seção "Validação de UX", com as capturas do app.

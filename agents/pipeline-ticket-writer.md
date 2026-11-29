@@ -23,6 +23,10 @@ contradiction as an open question.
 
 Write the body following steps 6 to 18 of Phase 4, to the absolute path the brief gives. That file is your only write.
 
+When the brief carries an approved design (page, artboards, reference folder), read its `decisoes.md` and write the design
+lines of `.claude/skills/pipeline-write-ticket/reference/corpo-do-ticket.md`, seção "Desenho no corpo". The design is
+approved and fixed: never call a design tool, and a screen the design does not show is an open question.
+
 Hard limits:
 
 - No file written or edited in the repository.

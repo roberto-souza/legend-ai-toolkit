@@ -70,6 +70,7 @@ Commit depois do último laudo o invalida, e o selo `review` amarra o `Reviewed 
 - Só voltas depois do PR contam: a rodada de revisão anterior ao PR julga o diff contra a spec, não a tela contra o solicitante.
 - O mockup vai também ao `## Decisions` do PR para ficar registrado, ao lado da mudança, como decisão do solicitante.
 - É assim que ele chega à revisão de UX: o maestro entrega à especialista as "decisões do solicitante" de cada tela (`.claude/skills/pipeline-maestro/SKILL.md`, seção "Validação de UX"), e decisão do solicitante vence sugestão de UX.
+- Com desenho no ticket, o alvo existe antes do código: a terceira volta não pede mockup, porque um segundo alvo competiria com o aprovado. Quem muda o alvo é o designer, com o humano.
 
 ## Prompt do revisor
 
@@ -81,7 +82,8 @@ Passos do passo 4 da Fase 5 de `.claude/skills/pipeline-execute-ticket/SKILL.md`
    - o caminho absoluto do laudo, `<scratchpad>/review-<n>-r<r>.md`, e o número da rodada;
    - o range da rodada 1: `git diff <parent>...HEAD`, nunca a base do profile num ticket empilhado: diga no prompt qual é o `<parent>` e que o ticket anterior da pilha já foi revisado. Armadilha: `.claude/skills/pipeline-execute-ticket/reference/review-gate.md`, seção "Armadilhas";
    - o range da rodada `r` ≥ 2 (na mensagem ao mesmo revisor, ou no prompt de um novo): `git diff <Reviewed head da rodada r-1>..HEAD` (dois pontos), com o SHA de `grep -m1 '^Reviewed head:' <scratchpad>/review-<n>-r<r-1>.md` → o laudo não tem a linha: relance a rodada `r` com o range da rodada 1 e diga o motivo no `## Test plan`. Motivo: `.claude/skills/pipeline-execute-ticket/reference/review-gate.md`, seção "Rodada 2 em diante";
-   - na rodada `r` ≥ 2, os achados triados das rodadas anteriores, dos dois laudos: cada um como procede → o que foi pedido, ou descartado → a evidência.
+   - na rodada `r` ≥ 2, os achados triados das rodadas anteriores, dos dois laudos: cada um como procede → o que foi pedido, ou descartado → a evidência;
+   - ticket com `Design page:` e diff de tela: os caminhos dos JSX do desenho (`.claude/skills/pipeline-execute-ticket/reference/implementacao.md`, seção "Desenho do ticket") e dos PNG de referência.
 
 ## Revisor fora do Claude Code ou indisponível
 
@@ -100,6 +102,7 @@ Passos do passo 2 da "Revisão delta (correção depois do PR)" de `.claude/skil
 2. Antes de mandar a correção ao implementador, conte as voltas de cada tela que ela toca: cada pedido de correção depois que o PR existe sobre aquela tela (`REPROVADO` de validação de tela ou app, `AJUSTAR` da UX, review humano). A tela é a rota (web) ou a tela (app) que o pedido nomeia; rodada de revisão anterior ao PR (Fase 5) não conta; a conta é por tela e por PR. Sob o maestro ela é dele (na nota): o pedido de correção traz `volta <k> da tela <rota>` e você usa esse `k`; sem pedido do maestro (fora do Maestri), conte na sessão.
    - 1ª e 2ª volta da tela → correção como hoje. 3ª volta da mesma tela → pare de remendar: desenhe o mockup HTML da tela corrigida como Artifact (sem Artifact: o fallback de `.claude/skills/pipeline-write-ticket/SKILL.md`, seção "Fase 2 — Perguntar o que só o usuário sabe"), obtenha a aprovação do humano (sob o maestro, `TRAVADO: <motivo>` com o link) e só então mande a correção, com o mockup no brief; o link e a data da aprovação vão também ao `## Decisions` do PR, como no passo 8 da Fase 2.
    - Mockup aprovado → as voltas seguintes da tela se corrigem contra ele; não há segundo mockup, salvo pedido do humano.
+   - Ticket com `Design page:` (`design:` no profile): não há mockup em volta nenhuma; toda volta corrige contra o desenho do ticket. Correção que exige mudar o desenho (o humano quer outra tela, o código não consegue cumprir o desenho) → pare: sob o maestro, `TRAVADO: mudança de desenho <artboard>: <motivo>`, que o maestro leva ao designer; fora do Maestri, pergunte ao humano e, sem `team:`, ajuste o desenho pelo papel `.claude/skills/pipeline-maestro/roles/designer.md`, seção "Mudança de desenho", com a aprovação dele.
    - Detalhe: `.claude/skills/pipeline-execute-ticket/reference/review-gate.md`, seção "Retrabalho de tela".
 
 ## Revisão delta: passos

@@ -121,6 +121,71 @@ test('a second run replaces the older parts', t => {
   assert.ok(!existsSync(path.join(directory, 'leitura-parte-2.md')));
 });
 
+/** Adds an approved design to the round: the first two PR scenarios name an artboard, each with its PNG. */
+function design(directory, { decisions = true, missing = false } = {}) {
+  const folder = path.join(directory, 'desenho');
+  const file = path.join(directory, 'cenarios.json');
+  const declared = JSON.parse(readFileSync(file, 'utf8'));
+  const named = declared.scenarios.filter(scenario => scenario.kind === 'cenario').slice(0, 2);
+  named.forEach((scenario, index) => {
+    scenario.design = `${scenario.screen}/estado-${index + 1}/desktop`;
+    if (missing && index === 1) return;
+    mkdirSync(path.join(folder, scenario.screen, `estado-${index + 1}`), { recursive: true });
+    writeFileSync(path.join(folder, `${scenario.design}.png`), 'png');
+  });
+  writeFileSync(file, JSON.stringify(declared));
+  if (decisions) writeFileSync(path.join(folder, 'decisoes.md'), '# Desenho: x\n\n## Decisões\n\n- 2026-11-29 — tabela sem paginação — poucos registros\n');
+  return folder;
+}
+
+test('--design pairs each named scenario with its artboard and turns the reading into conformity', t => {
+  const directory = temp(t);
+  round(directory);
+  const folder = design(directory);
+  const [[, text]] = generate(directory, ['--design', folder]);
+  assert.match(text, /seção "Conformidade com o desenho"/);
+  assert.match(text, new RegExp(`desenho: ${folder}/b-list/estado-2/desktop\\.png \\(artboard b-list/estado-2/desktop\\)`));
+  assert.match(text, new RegExp(`desenho: ${folder}/a-list/estado-1/desktop\\.png`));
+  assert.equal(text.match(/^ {2}desenho: /gm).length, 2, 'only the scenarios that name an artboard are paired');
+  assert.match(text, /Decisões do desenho \(decisoes\.md, texto copiado\):\n# Desenho: x[\s\S]*tabela sem paginação/);
+  assert.match(text, /grave o laudo de tela e o de conformidade completos/);
+  assert.match(text, /- só no APROVADO: [^\n]*stamp screen/);
+  assert.match(text, /- só no APROVADO: [^\n]*stamp ux [^\n]*CONFORMIDADE <c>\/<t> pares/);
+  assert.doesNotMatch(text, /MÉDIA|PRONTO/);
+  for (const word of [/bloque/i, /severidade/i, /entrou/i, /não é /i, /corrig/i, /\[MELHORIA\]/]) assert.doesNotMatch(text, word);
+});
+
+test('without --design the message keeps the UX score and names no design', t => {
+  const directory = temp(t);
+  round(directory);
+  design(directory);
+  const [[, text]] = generate(directory);
+  assert.doesNotMatch(text, /desenho|conformidade/i);
+  assert.match(text, /MÉDIA <n>\/10/);
+});
+
+test('a scenario that names an artboard without its PNG stops the message', t => {
+  const directory = temp(t);
+  round(directory);
+  const folder = design(directory, { missing: true });
+  const result = spawnSync(process.execPath, [MESSAGE, '--dir', directory, '--pr', '11', '--branch', 'feat/x', '--sha', 'abc123', '--round', '1',
+    '--root', '/r', '--screens', 'b-list,a-list', '--design', folder], { encoding: 'utf8' });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /missing design reference .*a-list\/estado-2\/desktop\.png|missing design reference .*\/estado-2\/desktop\.png/);
+  assert.ok(!existsSync(path.join(directory, 'leitura-parte-1.md')));
+});
+
+test('a design pair counts as two images when the round is split', t => {
+  const directory = temp(t);
+  round(directory, 4);
+  const folder = design(directory, { decisions: false });
+  const parts = generate(directory, ['--design', folder, '--max-images', '5']);
+  assert.equal(parts.length, 2);
+  assert.equal(generate(directory, ['--max-images', '5']).length, 1, 'the same round fits in one part without the design');
+  assert.doesNotMatch(parts[0][1], /Decisões do desenho/);
+  assert.match(parts[1][1], /o de conformidade com os pares de todas as partes/);
+});
+
 /** A fake `maestri` that logs each ask and, on a message part, writes the report the part asks for. */
 function fakeMaestri(directory, { slow = 0 } = {}) {
   const calls = path.join(directory, 'calls');

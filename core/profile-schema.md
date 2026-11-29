@@ -199,6 +199,7 @@ team:
           - { name: <nome curto em kebab-case>, route: "<caminho no app; :param vira id real>", pattern: <rótulo do padrão> }
     validatorBackup: { tool: <ferramenta>, effort: low, command: "<comando que sobe o validador de reserva; {root} no lugar da raiz do checkout>" }
     illustrator: { tool: <ferramenta>, model: <id>, command: "<comando que sobe o ilustrador; {root} no lugar da raiz do checkout>" }
+    designer: { tool: <ferramenta>, model: <id>, effort: <esforço>, command: "<comando que sobe o designer, com o MCP da ferramenta de design; {root} no lugar da raiz do checkout>" }
   dev:
     infraRequires: <pré-requisito humano, ex.: Docker ligado>
     infra: <comando que sobe a infra local>
@@ -242,6 +243,7 @@ team:
 | `roles.ux.siblings` | não | ausente = a UX recebe só as telas do PR | telas irmãs por unidade, capturadas como referência de consistência. Chave do mapa: um `app` de `portals` ou `devices`. Item: `name` (kebab-case, nome do arquivo da captura, único no mesmo `app`), `route` (caminho no app), `pattern` (rótulo curto: `list`, `detail`, `form`, `panel`, `login`; texto livre que só precisa se repetir entre irmãs do mesmo `app` para agrupá-las). Detalhe: `.claude/pipeline/core/ux-reference.md`, seção "Seleção das irmãs" |
 | `roles.validatorBackup` | não | ausente = validador sem cota → o maestro para e avisa o usuário | substitui o validador de API ou o de tela quando ficam sem cota |
 | `roles.illustrator` | não | ausente = o fluxo de landing pede a imagem ao humano | ilustrador recrutado pela skill de landing, sem selo; não é papel de PR. Detalhe: `.claude/skills/pipeline-maestro/reference/ilustrador.md`, seção "Recrutar o ilustrador" |
+| `roles.designer` | sim, com `design` no profile | ausente (sem `design`) = não há designer | designer do projeto, recrutado pelo maestro sob demanda na fase de desenho, antes do escritor de tickets; sem selo, não é papel de PR. Detalhe: `.claude/skills/pipeline-maestro/reference/designer.md`, seção "Recrutar o designer" |
 | `dev.up` | sim | — | sobe os apps |
 | `dev.infraRequires`, `dev.infra`, `dev.migrate`, `dev.seed` | não | ausente = o passo não existe no repositório | pré-requisito humano e comandos de infra, migration e seed locais |
 | `dev.appUp` | não | ausente = o `build` de cada aparelho basta | sobe o bundler do app móvel no checkout principal |
@@ -262,7 +264,7 @@ team:
 
 Formato de cada item:
 
-- Papel (os quatro obrigatórios, e `roles.ticketWriter`, `roles.ux`, `roles.validatorBackup` e `roles.illustrator` quando presentes): `command` obrigatório; no validador de API, no de tela, na UX, no de reserva e no ilustrador, o `command` pode levar `{root}`; `tool` (`claude-code` \| `codex` \| `antigravity`, informativo) e `effort` opcionais; `model` opcional (em `roles.ux` também), e a ausência significa "não conferir o modelo".
+- Papel (os quatro obrigatórios, e `roles.ticketWriter`, `roles.ux`, `roles.validatorBackup`, `roles.illustrator` e `roles.designer` quando presentes): `command` obrigatório; no validador de API, no de tela, na UX, no de reserva, no ilustrador e no designer, o `command` pode levar `{root}`; `tool` (`claude-code` \| `codex` \| `antigravity`, informativo) e `effort` opcionais; `model` opcional (em `roles.ux` também), e a ausência significa "não conferir o modelo".
 - Portal: `name` e `url` (`http://` ou `https://`) obrigatórios; `app` opcional (unidade de `issues.titleUnit`).
 - Aparelho: `name` (não repete nenhum `name` de `portals`), `app`, `platform` (`ios` \| `android`), `formFactor` (`phone` \| `tablet`), `appId` e `build` (com `{udid}`) obrigatórios; `offline` e `online` opcionais, sempre juntos e com `{udid}`: cortam e devolvem a rede **do aparelho** (o app tem de ver a rede cair; derrubar a API não serve); ausentes = o cenário offline não se aplica àquele aparelho.
 
@@ -270,7 +272,7 @@ Nenhum placeholder da tabela abaixo é a notação `<chave>` do pipeline: quem u
 
 | Placeholder | Onde | O que é |
 | --- | --- | --- |
-| `{root}` | `roles.validatorApi.command`, `roles.validatorUi.command`, `roles.ux.command`, `roles.validatorBackup.command`, `roles.illustrator.command` | raiz do checkout principal, que quem recruta o papel (o maestro; no ilustrador, a skill de landing) troca ao recrutá-lo (`git rev-parse --show-toplevel`, no Ground) |
+| `{root}` | `roles.validatorApi.command`, `roles.validatorUi.command`, `roles.ux.command`, `roles.validatorBackup.command`, `roles.illustrator.command`, `roles.designer.command` | raiz do checkout principal, que quem recruta o papel (o maestro; no ilustrador, a skill de landing) troca ao recrutá-lo (`git rev-parse --show-toplevel`, no Ground) |
 | `{slug}` | `portals[].url`, `e2e.login.headers`, `e2e.login.body` | identificador do tenant quando o host o carrega; em `e2e`, o `slug` do papel |
 | `{<nome da credencial>}` | `e2e.login.body` | valor da variável em `credentials.<nome>` do papel que faz o login |
 | `{method}`, `{path}` | `e2e.login.signCommand` | `e2e.login.method` e `e2e.login.path` |
@@ -358,6 +360,36 @@ observability:
 | Chave | Obrigatória | Default | Suportado | O que é |
 | --- | --- | --- | --- | --- |
 | `observability.provider` | sim, com `observability` | — | `sentry` | provedor de observabilidade que a triagem lê pelo MCP dele |
+
+## `design`
+
+- Opcional. Ausente = sem desenho antes do ticket, e nada muda no projeto: a proposta visual do ticket é ASCII ou mockup, e a validação de tela dá nota de UX. Presente = a tela nasce desenhada na ferramenta de design, aprovada pelo humano antes do ticket, e a validação de tela confere a conformidade com o desenho.
+- Um arquivo de design por projeto, com uma página por app: é o repositório oficial das telas do projeto.
+- O servidor MCP da ferramenta é instalado na máquina de quem desenha e de quem executa (plugin ou `.mcp.json`), sem token no repositório. Instalação: README do toolkit, seção do desenho.
+- A conformidade na validação de tela é a leitura única: exige `team.capture`. Sem a ferramenta de captura, o desenho vale antes do ticket e na execução, e a validação de tela segue com nota.
+- Recusas: `.claude/skills/pipeline-project-profile/SKILL.md`, seção "Passo 2 — Conferir". Conferências ao vivo (o MCP responde, as páginas existem, o papel do designer): `.claude/skills/pipeline-doctor/SKILL.md`, item 31.
+
+```yaml
+design:
+  tool: paper
+  mcp: <nome do servidor MCP, como a sessão o lista>
+  file: https://app.paper.design/file/<id>
+  pages: { <app>: <nome da página no arquivo> }
+  # foundations: <nome da página dos tokens e dos componentes base>
+  references: <pasta do desenho aprovado de cada demanda, relativa à raiz>
+```
+
+| Chave | Obrigatória | Default | Suportado | O que é |
+| --- | --- | --- | --- | --- |
+| `design.tool` | sim, com `design` | — | `paper` | ferramenta de design com MCP onde o designer desenha |
+| `design.mcp` | sim, com `design` | — | texto | nome do servidor MCP da ferramenta, como a sessão o lista (`/mcp` no Claude Code) |
+| `design.file` | sim, com `design` | — | com `paper`, `https://app.paper.design/file/<id>` | o arquivo de design do projeto |
+| `design.pages` | sim, com `design` | — | mapa não vazio de `<app>` para texto | a página do arquivo onde moram as telas de cada app; chave: uma unidade de `issues.titleUnit` que tem tela (o `app` de `team.portals` ou `team.devices`, com `team:`) |
+| `design.foundations` | não | ausente = os tokens ficam no arquivo, sem página própria | texto | página dos tokens e dos componentes base do projeto |
+| `design.references` | sim, com `design` | — | caminho relativo à raiz, sem `..` | pasta onde cada demanda guarda o desenho aprovado: `<references>/<demanda>/desenho/`, com um PNG por artboard (`<tela>/<estado>/<viewport>.png`) e o `decisoes.md`; pode estar no `.gitignore` |
+
+- Artboard: um por tela e estado, com o nome `<tela>/<estado>/<viewport>`. A ferramenta não tem URL por artboard: a referência a um estado é a página mais o nome do artboard. Detalhe: `.claude/skills/pipeline-maestro/roles/designer.md`, seção "Artboards".
+- Com `design:` e `team:`, `team.roles.designer` é obrigatória.
 
 ## O que o install põe no `settings.json`
 

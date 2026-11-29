@@ -77,6 +77,7 @@ JSON, um por PR e por rodada, escrito pelo executor em `<pasta>/cenarios.json`.
 | `transient` | `true` quando a evidência é modal, menu, painel ou toast aberto; a captura sai depois do `waitFor` e do fim das animações, nunca com `finish()` nem `transform` mexido |
 | `expected` | a descrição do cenário: só o que a captura mostra (tela, estado, dado visível, como "lista com uma linha em cada estado: pago, pendente e vencido"), nunca o critério nem um juízo ("o filtro funciona", "o ajuste entrou") |
 | `measures` | as medidas do cenário (seção "Medidas"); varredura e irmã podem vir sem |
+| `design` | opcional, só com `design:` no profile e desenho no ticket: o artboard aprovado que o cenário reproduz (`<tela>/<estado>/<viewport>`); a ferramenta pode ignorá-lo, e a mensagem da leitura o lê do arquivo de cenários para parear a captura com o PNG de referência |
 | `consoleAllow` | erros de console esperados no cenário; ausente = nenhum |
 | `outOfScript` | o que vira passo pontual de portal (colar, permissão do navegador); a ferramenta copia cada item para `## Fora do script` do manifesto |
 

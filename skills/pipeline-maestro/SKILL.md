@@ -34,6 +34,10 @@ Notação: `<raiz>` é a raiz do checkout principal (`git rev-parse --show-tople
 
 Motivos: `.claude/skills/pipeline-maestro/reference/despacho.md`.
 
+### Desenho antes do ticket
+
+Só com `design:` no profile; sem a chave, nada muda. Demanda com tela nova, fluxo novo ou mudança de layout passa pelo designer antes do escritor: recrute `[DESIGNER] <team.roles.designer.tool>` sem `--role`, mande papel e demanda, o humano aprova no arquivo de design e, com `DESENHO PRONTO`, siga o escritor com o `decisoes.md`. Leia `.claude/skills/pipeline-maestro/reference/designer.md`, seção "Fase de desenho", e siga os passos; `TRAVADO: mudança de desenho` do executor: `.claude/skills/pipeline-maestro/reference/designer.md`, seção "Mudança de desenho".
+
 ### Escritor de tickets sob demanda
 
 Demanda nova, sem ticket: o maestro não escreve ticket, recruta o escritor e sai do caminho.
@@ -123,6 +127,8 @@ O critério está em `<crit>`, seção "PR de tela"; antes de escrever o roteiro
 
 **Com `team.capture`.** No navegador, os passos 2 a 7 abaixo (passos 3 a 16 do detalhe) dão lugar a `.claude/skills/pipeline-maestro/reference/validacao-tela.md`, seção "Passos com a ferramenta": variantes pelo diff, o executor escreve só cenários, medida em `FALHA` reprova sem leitura visual, passos pontuais sem selo e a leitura única da UX, que grava `screen` e `ux`. A mensagem da UX sai do `maestro-ux-message.mjs`, nunca escrita à mão, e vai pela fila `maestro-ux-queue.sh` (`.claude/skills/pipeline-maestro/reference/validacao-ux.md`, seção "Leitura única", passos 2 e 3). Sem a chave, nada muda.
 
+**Com `design:`.** Ticket com `Design references:` leva ao pedido os pares artboard × captura, e a leitura única é de conformidade, sem nota: `.claude/skills/pipeline-maestro/reference/validacao-ux.md`, seção "Conformidade com o desenho".
+
 1. Leia o critério. Aplique ao PR de tela e à parte de tela do PR misto; PR de API sem `team.e2e` não recebe pedido de capturas (vira passo de portal). `<pasta>` é `<raiz>/<team.roles.ux.dir>/pr-<n>/` (`k` ≥ 2: `.../rodada-<k>/`).
 2. **Pedido de capturas** (passo 3 do detalhe): `maestri ask "<EXEC>"` com PR, branch, SHA, `#<n>`, `k`, `<pasta>`, variante base de cada front, `url` de `<team.portals>` com `{slug}`, credenciais só pelo nome e as irmãs; logo depois, arme o sentinela (passo **Monitor.**).
 3. **`CAPTURAS PRONTAS`** (passo 4 do detalhe). Abra `<pasta>/capturas.md`. Linha `FALHA DO SCRIPT` → pergunte ao executor se o defeito é do script (novo pedido no mesmo SHA e rodada) ou do código (siga "Achado do validador" como `REPROVADO`); o executor não corrige código sem essa ordem.
@@ -139,10 +145,7 @@ Só com `team.capture`; sem a chave, cada PR da pilha passa por todas as etapas 
 
 O critério está em `<crit>`, seção "PR de app"; aqui fica a mecânica. Sem `<team.devices>` → pare aqui, além do motivo registrado no roteamento.
 
-1. Leia `<crit>`, seção "PR de app", e `.claude/skills/pipeline-maestro/reference/aparelhos.md`, seção "Roteiro de app", e siga os passos (ambiente, `build` ou bundler pelo `udid` de `## Decisões`, `launch`, ações por ref ou `testID`, digitação, `offline`/`online`, temas, efeito fora do app, selo).
-2. Prepare o ambiente por "PR aberto pelo executor" e escreva o roteiro como nessa seção; o selo `<gate> stamp screen --pr <pr> --sha <sha> --evidence "<…>"` é o último passo, só no sucesso (com navegador e aparelho no PR, só no último roteiro).
-3. Envie `maestri ask "<VAL-UI>" "<roteiro>"` e leia a resposta por `<roles>/validador-ui.md`, seção "Resposta". `TRAVADO` → resolva com o usuário e redespache a partir do passo; lista vazia ou erro ao abrir → apague os dados ou reinstale pelo `build` e redespache, sem achado.
-4. Confira `stamped pipeline/screen …` (parágrafo **Resposta sem selo.**); com `APROVADO` e `<team.roles.ux>`, siga "Validação de UX", com as capturas do app.
+Leia `.claude/skills/pipeline-maestro/reference/aparelhos.md`, seção "Passos da validação de app" (1 a 4), e siga os passos: roteiro de app, selo `screen` só no último roteiro, resposta do `<VAL-UI>` e, com `APROVADO` e `<team.roles.ux>`, "Validação de UX".
 
 ## Validação de UX
 
