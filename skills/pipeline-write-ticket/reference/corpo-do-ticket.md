@@ -47,8 +47,28 @@ Só com `team.capture` no profile; sem a chave, o critério de tela segue o exem
 - Os nomes dos campos (`route`, `viewport`, `theme`, `actions`, `measures`, `shows`) e os valores de `viewport` e `theme` são os do contrato, em qualquer idioma do ticket; `actions` e `measures` podem faltar quando o critério não pede ação nem medida.
 - Medida é número que a ferramenta calcula: alvo de toque, contraste, estouro (`overflow`), `aria-*` e nome acessível, URL e parâmetros, erro de console e sobreposição. Critério que hoje se confere no olho e é número vira medida.
 - Exemplo: `- [ ] The empty state is shown when the list has no rows — verify: screen — route: /items?filter=none; viewport: desktop; theme: claro; actions: wait for the empty-state card; measures: overflow on the empty-state card, touch target of the "New item" button; shows: the empty-state card with the "New item" button`.
+- Com desenho no ticket (`design:` no profile), o critério de tela que mostra um artboard o cita no campo `design`, com o nome dele (`design: items/vazio/desktop`): o executor faz desse cenário o par do artboard na validação, sem cenário a mais.
 
 ## Proposta visual no corpo
 
 - O executor e o revisor leem só o corpo da issue, nunca a conversa; aprovação que vive só na entrevista não existe para eles (o mesmo motivo da linha de autorização do ticket conjunto).
 - A linha literal é o que o `/pipeline-execute` procura com grep antes de codificar tela.
+
+## Desenho no corpo
+
+Só com `design:` no profile e o desenho aprovado da demanda; sem eles, vale "Proposta visual no corpo".
+
+- No `### Expected behavior`, no lugar do ASCII e do link do mockup, quatro linhas literais, nesta ordem e em inglês em qualquer idioma do ticket: o executor e o maestro as procuram por grep.
+
+  ```text
+  Design page: <design.file>/<id da página>
+  Design artboards: <tela>/<estado>/<viewport>, <tela>/<estado>/<viewport>
+  Design references: <design.references>/<demanda>/desenho/
+  Visual proposal approved by the requester on <YYYY-MM-DD>.
+  ```
+
+- `Design page:` é a URL da página do app do ticket, da linha **Página:** dele no `decisoes.md` (ticket conjunto: uma URL por app, separadas por vírgula); a ferramenta não tem URL por artboard, e o estado se aponta pelo nome do artboard.
+- `Design artboards:` lista só os artboards que o ticket cobre, com o nome exato do `decisoes.md`. Cada um vira um par na validação de tela.
+- `Design references:` é a pasta do desenho aprovado, relativa à raiz do checkout principal: os PNG congelam o que o humano aprovou, os JSX gravados na aprovação dão a estrutura sem chamar o MCP, e o `decisoes.md` registra o que a tela pronta pode ter de diferente.
+- A data da aprovação é a da linha **Aprovação:** do `decisoes.md`.
+- O corpo aponta o desenho, nunca o copia: nada de JSX, classe utilitária ou PNG colado. Quem executa lê os arquivos da pasta.

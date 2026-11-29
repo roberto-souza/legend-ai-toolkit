@@ -19,7 +19,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-7a1f2b" alt="Licença MIT"></a>
-  <img src="https://img.shields.io/badge/vers%C3%A3o-0.8.0-c9a227" alt="Versão 0.8.0">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-0.9.0-c9a227" alt="Versão 0.9.0">
   <img src="https://img.shields.io/badge/node-%E2%89%A522-3b2a1a" alt="Node 22 ou mais novo">
   <img src="https://img.shields.io/badge/idioma-pt--BR-2f5d50" alt="Em português do Brasil">
 </p>
@@ -116,6 +116,13 @@ Outros comandos: `/pipeline-doctor` (o reino está pronto?), `/pipeline-security
 3. no consentimento, a triagem precisa só de leitura de issues e eventos. Para travar a escrita também do lado do Claude Code, ponha em `permissions.deny` do `.claude/settings.json` as ferramentas do servidor que mudam issue, pelos nomes que o `/mcp` lista;
 4. rode o `/pipeline-doctor`: o item 30 confere o `.mcp.json`, a extensão e que nenhum token ficou em arquivo versionado nem em `.claude/settings*.json`.
 
+**O traço antes da forja: desenho antes do ticket (opt-in).** Com `design:` no profile, a tela nasce desenhada no [Paper](https://paper.design), pelo MCP dele, e aprovada pelo humano **antes** do ticket. Um arquivo do Paper por projeto, com uma página por app, é o repositório oficial das telas. Com o time, o **designer** (`team.roles.designer`) desenha a partir dos tokens e dos componentes reais do projeto, um artboard por tela e estado (`<tela>/<estado>/<viewport>`), e, na aprovação, exporta os PNG, grava o JSX de cada artboard e escreve o `decisoes.md` em `<design.references>/<demanda>/desenho/`; sem time, a própria sessão do `/pipeline-ticket` desenha pelo mesmo papel. O ticket aponta a página, os artboards e a pasta; a execução lê os PNG e os JSX dessa pasta, sem gastar MCP, e traduz para os componentes do projeto. Com `team.capture`, a validação de tela da parte web deixa de dar nota: confere, par a par, a captura contra o artboard aprovado (`CONFORME`, `DIVERGE POR DECISÃO` ou `DIVERGE`), mais as medidas da ferramenta, e a melhoria notada vai para as sugestões futuras, sem rodada nova. O que o código não consegue cumprir volta ao designer. O app móvel segue com nota de UX, com o desenho como decisão do solicitante. Para ligar, uma vez por máquina e por projeto:
+
+1. instale o Paper Desktop, abra o arquivo do projeto e ligue o MCP local: no Claude Code, `claude plugin marketplace add paper-design/agent-plugins` e `claude plugin install paper-desktop@paper` (servidor `paper`); no Codex, `codex mcp add paper -- ~/.paper/bin/paper mcp`. O MCP remoto (`https://mcp.paper.design`) é opcional;
+2. o plano grátis do Paper tem 100 chamadas de MCP por semana: as instruções do fluxo economizam (clone de estado, captura de tela só nos checkpoints, exportação e JSX gravados uma vez, na aprovação), mas uma demanda grande pede o plano Pro;
+3. declare `design:` no profile (`tool: paper`, `mcp`, `file`, `pages`, `references` e, se quiser, `foundations`) e, com `team:`, `team.roles.designer`;
+4. rode o `/pipeline-doctor`: o item 31 chama o MCP uma vez e confere que as páginas de `design.pages` existem no arquivo.
+
 ## 04 / Os selos e o portão
 
 <p align="center">
@@ -132,7 +139,7 @@ O **portão** é um gancho do Claude Code (`pipeline-gate.mjs hook`): só a form
   <img src="docs/assets/readme/tavola.svg" alt="A távola: o maestro na cabeceira, o executor, o validador de API, o validador de tela e a UX ao redor do board" width="100%">
 </p>
 
-Opcional. Com a chave `team:` no profile, a skill `pipeline-maestro` monta um time de agentes em terminais separados: o **maestro** despacha a fila do board, o **executor** implementa e abre o PR, o **validador de API** roda o roteiro na rota real e grava `e2e`, o **validador de tela** percorre as telas e grava `screen`, e a **UX** dá a nota e grava `ux`. Cada papel declara a ferramenta e o modelo; os validadores podem ser de outro fornecedor. Sem `team:`, o pipeline funciona inteiro numa sessão só, e o PR exige apenas `review`. Com `team.capture`, o projeto declara a própria ferramenta de captura: o executor escreve só os cenários, as medidas (alvo de toque, contraste, estouro, `aria-*`) reprovam sozinhas, e a UX lê cada captura uma vez e grava `screen` e `ux`. No módulo de landing, o **ilustrador** (`team.roles.illustrator`) é um papel opcional, sem selo: gera as imagens que a skill de landing pede.
+Opcional. Com a chave `team:` no profile, a skill `pipeline-maestro` monta um time de agentes em terminais separados: o **maestro** despacha a fila do board, o **executor** implementa e abre o PR, o **validador de API** roda o roteiro na rota real e grava `e2e`, o **validador de tela** percorre as telas e grava `screen`, e a **UX** dá a nota e grava `ux`. Cada papel declara a ferramenta e o modelo; os validadores podem ser de outro fornecedor. Sem `team:`, o pipeline funciona inteiro numa sessão só, e o PR exige apenas `review`. Com `team.capture`, o projeto declara a própria ferramenta de captura: o executor escreve só os cenários, as medidas (alvo de toque, contraste, estouro, `aria-*`) reprovam sozinhas, e a UX lê cada captura uma vez e grava `screen` e `ux`. No módulo de landing, o **ilustrador** (`team.roles.illustrator`) é um papel opcional, sem selo: gera as imagens que a skill de landing pede. Com `design:`, o **designer** (`team.roles.designer`) desenha as telas no Paper antes do ticket, também sem selo.
 
 ## 06 / O que é do códice e o que é do reino
 
@@ -140,7 +147,8 @@ Opcional. Com a chave `team:` no profile, a skill `pipeline-maestro` monta um ti
 | --- | --- | --- |
 | **Core** — contrato, formato dos arquivos, princípios, gate de selos, guarda de deriva, guarda do teto do arquivo de instruções e os modelos do módulo de landing | `.claude/pipeline/core/` | só o toolkit |
 | **Skills e agents `pipeline-*`** | `.claude/skills/pipeline-*`, `.claude/agents/pipeline-*.md` | só o toolkit |
-| **Profile** — repositório, board, gate, idioma, stack, time | `.claude/pipeline/profile.yml` | o projeto |
+| **Profile** — repositório, board, gate, idioma, stack, time, desenho | `.claude/pipeline/profile.yml` | o projeto |
+| **Desenho (opt-in)** — o arquivo de design do projeto e os PNG aprovados de cada demanda, ligado por `design:` no profile e pelo MCP da ferramenta | o arquivo no Paper; `<design.references>` | o projeto, pelo designer |
 | **Extensões** — `rules.md`, `ticket.md`, `security.md`, `verification.md`, `landing.md` e `observability.md` (opt-in) | `.claude/pipeline/` | o projeto |
 | **Módulo de landing (opt-in)** — comando e skill `pipeline-landing`, ligado por `landing:` no profile e pela extensão `landing.md` | `.claude/skills/pipeline-landing*`, `.claude/pipeline/core/landing/` | só o toolkit; os fatos, o projeto |
 | **Módulo de triagem (opt-in)** — comando `pipeline-triage` e skill `pipeline-triage-errors`, ligado por `observability:` no profile, pela extensão `observability.md` e pelo servidor MCP no `.mcp.json` | `.claude/skills/pipeline-triage*` | só o toolkit; os fatos e o `.mcp.json`, o projeto |

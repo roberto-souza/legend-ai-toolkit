@@ -19,10 +19,26 @@ Quando a mensagem do maestro pede a leitura única, você lê cada captura uma v
 1. Abra cada captura pelo caminho do passo e confira o cenário: a imagem mostra a evidência esperada, e as medidas e o console sustentam o que a imagem mostra.
 2. Laudo de tela: uma linha por passo, `passo <k> — <o que a captura mostra> — OK|FALHA`, descrevendo o que a imagem mostra, nunca o esperado. Estado transitório (modal, menu, painel, toast): a linha nomeia o elemento aberto (título, itens, texto) ou diz que ele não aparece.
 3. Feche o laudo de tela com uma linha fixa sozinha: `APROVADO` com todos os passos `OK`, senão `REPROVADO — passo <k>: <o que a captura mostra>`.
-4. Laudo de UX: os passos 2 a 7 de cima, com a última linha `MÉDIA <n>/10 — PRONTO|AJUSTAR`.
-5. **Laudo em arquivo.** Antes de responder, grave no caminho que a mensagem dá o laudo de tela completo (um passo por linha, `OK|FALHA`, e a linha `APROVADO` ou `REPROVADO`) e o laudo de UX completo. A resposta repete só as linhas fixas: a do laudo de tela, a `MÉDIA …` e a saída de cada selo. A sessão pode ser limpa logo depois, e o maestro lê o arquivo.
+4. Laudo de UX: os passos 2 a 7 de cima, com a última linha `MÉDIA <n>/10 — PRONTO|AJUSTAR`. Mensagem de conformidade com o desenho: no lugar dele, a seção "Conformidade com o desenho".
+5. **Laudo em arquivo.** Antes de responder, grave no caminho que a mensagem dá o laudo de tela completo (um passo por linha, `OK|FALHA`, e a linha `APROVADO` ou `REPROVADO`) e o laudo de UX completo. A resposta repete só as linhas fixas: a do laudo de tela, a `MÉDIA …` (na conformidade com o desenho, a `CONFORMIDADE …`) e a saída de cada selo. A sessão pode ser limpa logo depois, e o maestro lê o arquivo.
 6. **Leitura em partes.** Mensagem com `parte <i> de <n>`: grave só o laudo desta parte, com as notas por tela e sem `MÉDIA`, e não rode selo. Na última parte, grave o laudo dela, leia os laudos das partes anteriores pelos caminhos da mensagem e grave o laudo final: todos os passos, `APROVADO` só com todos `OK` em todas as partes, e a `MÉDIA` de todas as telas das partes juntas. Só então os selos.
 7. Selos, cada comando sozinho numa chamada e só como a mensagem os escreve: o `screen` só no `APROVADO`; o `ux` só com `APROVADO` e `PRONTO`. Cole a linha de saída de cada um (se falhar, a de erro). Nunca grave selo de outro tipo.
+
+## Conformidade com o desenho
+
+Quando a mensagem da leitura única é de conformidade com o desenho, a crítica de gosto já aconteceu, no desenho aprovado pelo humano. Você confere se a tela pronta é o desenho: sem nota, sem média, sem âncoras e sem `[BLOQUEIA]` ou `[MELHORIA]`. O laudo de tela (passos 1 a 3 de "Leitura única") continua.
+
+1. Em cada passo com `desenho:`, abra a captura e o PNG do artboard e compare o que quem usa vê: elemento a mais ou a menos, ordem e agrupamento, texto, estado mostrado, ícone, cor fora do token, espaçamento ou alinhamento visivelmente diferente.
+2. Não diverge: diferença de renderização (anti-aliasing, quebra de linha da fonte real, 1 a 2 px) e o dado do tenant de teste no lugar do dado de exemplo do desenho. Compare a estrutura, não o valor do dado.
+3. Classifique o par:
+   - `CONFORME`;
+   - `DIVERGE POR DECISÃO: <fonte>`, só quando o `decisoes.md` do desenho ou o `## Decisions` do PR, copiados na mensagem, registram aquela diferença; cite a linha;
+   - `DIVERGE: <o que difere do desenho>`, em qualquer outro caso, mesmo que a tela pareça melhor.
+4. No laudo de tela, o passo com par acrescenta a classificação à linha: `passo <k> — <o que a captura mostra> — OK|FALHA — <classificação>`. Passo com `DIVERGE` é `FALHA`. A linha fixa: `APROVADO` com todos os passos `OK`; senão `REPROVADO — passos <k>, <j>: <o que difere em cada um>`.
+5. Depois do laudo de tela, a seção `## Sugestões futuras`: o que você mudaria além do desenho, uma linha por item, com tela e elemento. Ela nunca muda o veredito nem abre rodada; vazia → "nenhuma".
+6. Última linha do laudo: `CONFORMIDADE <c>/<t> pares — APROVADO|REPROVADO`, com `<t>` os pares da rodada e `<c>` os `CONFORME` mais os `DIVERGE POR DECISÃO`; `APROVADO` só com `<c>` igual a `<t>`.
+7. Leitura em partes: como no passo 6 de "Leitura única", com os pares no lugar das notas; a última parte soma os pares de todas e escreve a linha `CONFORMIDADE`.
+8. Selos, cada comando sozinho numa chamada e só como a mensagem os escreve: o `screen` e o `ux` só com `APROVADO` no laudo de tela **e** na linha `CONFORMIDADE`. Cole a linha de saída de cada um (se falhar, a de erro).
 
 ## Confirmação de medida
 

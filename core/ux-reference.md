@@ -114,6 +114,19 @@ Exemplo (genérico): lista com filtro, estado vazio "Nenhum registro" sem ação
 - Melhoria já registrada nas sugestões futuras do PR, ou contrária a uma decisão registrada (`## Decisions` do PR, decisão do solicitante), não baixa a nota de novo: a leitura a cita como registrada. A nota só cai por ela se a tela piorou.
 - Mesma tela, mesmo estado e mesmo SHA de interface em outra rodada: a nota só muda pelo que mudou na captura.
 
+## Conformidade com o desenho
+
+Só com `design:` e `team.capture` no profile, e só no PR cujo ticket traz o desenho aprovado; tela sem desenho no ticket segue a leitura com nota.
+
+- A crítica de gosto mudou de lugar: acontece no desenho, com o designer, aprovada pelo humano antes do ticket. A nota de UX depois do código reabria o gosto a cada PR e virava rodada por melhoria.
+- A leitura confere o par: a captura e o PNG do artboard aprovado, no mesmo estado, viewport e tema. O PNG congela o que o humano aprovou; o arquivo de design pode mudar depois.
+- Diverge o que quem usa vê diferente. Renderização e o dado do tenant de teste no lugar do dado de exemplo não divergem: a régua é a estrutura, não o pixel.
+- Divergência por decisão só com a fonte escrita: o `decisoes.md` do desenho ou o `## Decisions` do PR. Sem fonte, é `DIVERGE`, mesmo que pareça melhor: melhor sem decisão é gosto reaberto.
+- Melhoria notada vai para sugestões futuras e nunca abre rodada: o lugar dela é a próxima demanda de desenho.
+- As medidas da ferramenta continuam: alvo de toque, contraste, console e estouro em `FALHA` reprovam sozinhos, antes da leitura.
+- Os selos continuam dois, gravados pelo leitor: `screen` e `ux`, os dois no `APROVADO` da conformidade.
+- O que o código não consegue cumprir volta ao designer: o executor nunca redesenha, e a correção é sempre contra o desenho.
+
 ## O selo `pipeline/ux`
 
 - A UX grava o selo ao responder `PRONTO` (`.claude/pipeline/core/seals.md`), antes de o maestro conferir. Recusa deixa um selo

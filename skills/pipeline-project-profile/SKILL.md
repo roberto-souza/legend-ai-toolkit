@@ -39,7 +39,7 @@ Detalhe: `.claude/pipeline/core/profile-schema.md` (schema com defaults e valore
 
 1. Confira toda linha das tabelas abaixo, junte todas as falhas e pare com a lista exata do que falta ou está errado, antes de qualquer outra ação. Não contorne a falha adivinhando o valor: profile incompleto se corrige no profile, não na execução.
 2. A mensagem nomeia a chave (a que falta, como `team.roles.ux.audience`, ou a que guarda o valor suspeito). Nas linhas de valor suspeito (`team.credentials`, `team.e2e.users.<papel>.credentials.<nome>`, `team.e2e.login.signCommand`) a mensagem **nunca repete o valor suspeito**; as demais mensagens não têm essa regra.
-3. Grupo de tabela cuja chave está ausente é pulado: sem `team:`, `team.e2e`, `team.devices`, `seals`, `review`, `landing` ou `observability`, nada a conferir naquele grupo.
+3. Grupo de tabela cuja chave está ausente é pulado: sem `team:`, `team.e2e`, `team.devices`, `seals`, `review`, `landing`, `observability` ou `design`, nada a conferir naquele grupo.
 
 Topo e combinações (sempre):
 
@@ -65,6 +65,7 @@ Detalhe: `.claude/skills/pipeline-project-profile/reference/motivos.md`, seção
 | `knowledge.verification` | ausente (a orquestração do time exige o critério de verificação). |
 | `team.roles.validator` | presente. Mensagem: "chave renomeada para validatorApi (profileVersion 2)". |
 | `team.roles.ticketWriter`, `team.roles.validatorBackup`, `team.roles.illustrator` | presente sem `command`. |
+| `team.roles.designer` | presente sem `command`; ausente com `design:` no profile. Mensagem da ausência: "com `design:`, o desenho do time é do designer". |
 | `team.roles.ux` | presente sem `command`, `dir` ou `audience`. |
 | `team.roles.ux.siblings` | chave que não é `app` de nenhum item de `team.portals` ou `team.devices`; item de `team.roles.ux.siblings.<app>` sem `name`, `route` ou `pattern`; `name` repetido dentro do mesmo `app`. A mensagem nomeia a chave com o índice a partir de 0: `team.roles.ux.siblings.<app>[2].pattern`, `team.roles.ux.siblings.<app>[3].name`. |
 | `team.portals` | vazio, ou item sem `name` ou `url`. |
@@ -127,6 +128,19 @@ Detalhe: `.claude/skills/pipeline-project-profile/reference/motivos.md`, seção
 | `observability.provider` | diferente de `sentry`. Mensagem: "provedor sem suporte no core: hoje só `sentry`". |
 
 Detalhe: `.claude/skills/pipeline-project-profile/reference/motivos.md`, seção "Observabilidade".
+
+`design` (só com `design`):
+
+| Chave | Recusa quando |
+| --- | --- |
+| `design` | presente e não é mapa; falta `tool`, `mcp`, `file`, `pages` ou `references` (a mensagem nomeia a chave, como `design.file`). |
+| `design.tool` | diferente de `paper`. Mensagem: "ferramenta de design sem suporte no core: hoje só `paper`". |
+| `design.mcp`, `design.foundations` | não é texto não vazio (`foundations` só quando presente). |
+| `design.file` | com `tool: paper`, não é `https://app.paper.design/file/<id>`, só com o id do arquivo (a URL de uma página, com `/<id da página>` depois, é recusada). |
+| `design.pages` | não é mapa não vazio; valor que não é texto não vazio (nomeie a chave, como `design.pages.<app>`). |
+| `design.references` | não é texto; começa com `/` ou contém `..`. |
+
+Detalhe: `.claude/skills/pipeline-project-profile/reference/motivos.md`, seção "Desenho".
 
 ## Passo 3 — Trava de repositório
 

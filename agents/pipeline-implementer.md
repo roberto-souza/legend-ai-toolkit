@@ -22,6 +22,12 @@ Implement exactly what the brief asks. The approach in the brief is a decision a
 wrong, stop and report why instead of switching approach on your own. Everything in the project instructions and in
 `rules.md` applies to you without exception — language, comments, i18n, tests, module map updates.
 
+When the brief carries a design (the JSX of each artboard and its approved PNG), build the screens it shows with the
+project's components and tokens. The JSX and its utility classes describe the screen; they are never code to paste. Where an
+existing component looks different from the drawing, the component wins and you say so in your report. A screen the code
+cannot make match the design (a missing component beyond the ticket, a repository rule) is an open question, never a
+redesign of your own.
+
 Run the loop gate from the profile (`gate.loop`) until it is green. Never run it with a flag that skips a check.
 Run it in the foreground and send the report as soon as it is green, never waiting on background work.
 

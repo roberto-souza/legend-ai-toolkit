@@ -40,3 +40,10 @@ Os motivos das recusas e da trava do `pipeline-project-profile`; as ações est�
 
 - `team.capture.command` exige `{scenarios}`, `{sha}`, `{out}` e `{root}`: sem um deles, a ferramenta captura o arquivo errado, o SHA errado, grava fora da pasta da rodada ou não acha a credencial do checkout principal, sem sintoma, como em `{udid}` e `{bodyFile}`.
 - `team.capture` exige `team.roles.ux`: com a ferramenta, quem lê as capturas e grava os selos `screen` e `ux` é a UX, e as capturas vão para `team.roles.ux.dir`.
+
+## Desenho
+
+- `design.tool` aceita só `paper`: o processo do desenho é genérico, mas as ferramentas de MCP, a URL do arquivo e da página e a exportação foram conferidas só nessa ferramenta. Outro valor seria uma ferramenta que o core nunca leu, e o designer falharia no meio, depois de gastar a cota de chamadas.
+- `design.file` com `paper` precisa da URL do arquivo: é dela que sai o id que o doctor e o designer passam ao MCP, e é ela que o ticket completa com a página.
+- `design.references` é relativo, sem `..`: o profile é versionado, e caminho absoluto morre na máquina seguinte (a mesma razão de `landing.handoff`).
+- `team.roles.designer` é obrigatória com `design:` e `team:`: com o time, quem desenha é o designer, e o maestro não tem a quem pedir a fase de desenho sem ele. Sem `team:`, quem desenha é a própria sessão do `/pipeline-ticket`, pelo mesmo papel.
