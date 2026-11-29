@@ -366,7 +366,7 @@ observability:
 - Opcional. Ausente = sem desenho antes do ticket, e nada muda no projeto: a proposta visual do ticket é ASCII ou mockup, e a validação de tela dá nota de UX. Presente = a tela nasce desenhada na ferramenta de design, aprovada pelo humano antes do ticket, e a validação de tela confere a conformidade com o desenho.
 - Um arquivo de design por projeto, com uma página por app: é o repositório oficial das telas do projeto.
 - O servidor MCP da ferramenta é instalado na máquina de quem desenha e de quem executa (plugin ou `.mcp.json`), sem token no repositório. Instalação: README do toolkit, seção do desenho.
-- A conformidade na validação de tela é a leitura única: exige `team.capture`. Sem a ferramenta de captura, o desenho vale antes do ticket e na execução, e a validação de tela segue com nota.
+- A conformidade na validação de tela é a leitura única da parte web: exige `team.capture`. Sem a ferramenta de captura, e no app (`team.devices`, inclusive o PR misto, cuja leitura do app grava o `ux`), o desenho vale antes do ticket e na execução, e a validação de tela segue com nota, com o desenho como decisão do solicitante.
 - Recusas: `.claude/skills/pipeline-project-profile/SKILL.md`, seção "Passo 2 — Conferir". Conferências ao vivo (o MCP responde, as páginas existem, o papel do designer): `.claude/skills/pipeline-doctor/SKILL.md`, item 31.
 
 ```yaml
@@ -386,7 +386,7 @@ design:
 | `design.file` | sim, com `design` | — | com `paper`, `https://app.paper.design/file/<id>` | o arquivo de design do projeto |
 | `design.pages` | sim, com `design` | — | mapa não vazio de `<app>` para texto | a página do arquivo onde moram as telas de cada app; chave: uma unidade de `issues.titleUnit` que tem tela (o `app` de `team.portals` ou `team.devices`, com `team:`) |
 | `design.foundations` | não | ausente = os tokens ficam no arquivo, sem página própria | texto | página dos tokens e dos componentes base do projeto |
-| `design.references` | sim, com `design` | — | caminho relativo à raiz, sem `..` | pasta onde cada demanda guarda o desenho aprovado: `<references>/<demanda>/desenho/`, com um PNG por artboard (`<tela>/<estado>/<viewport>.png`) e o `decisoes.md`; pode estar no `.gitignore` |
+| `design.references` | sim, com `design` | — | caminho relativo à raiz, sem `..` | pasta onde cada demanda guarda o desenho aprovado: `<references>/<demanda>/desenho/`, com o PNG e o JSX de cada artboard (`<tela>/<estado>/<viewport>.png` e `.jsx`) e o `decisoes.md`; pode estar no `.gitignore` |
 
 - Artboard: um por tela e estado, com o nome `<tela>/<estado>/<viewport>`. A ferramenta não tem URL por artboard: a referência a um estado é a página mais o nome do artboard. Detalhe: `.claude/skills/pipeline-maestro/roles/designer.md`, seção "Artboards".
 - Com `design:` e `team:`, `team.roles.designer` é obrigatória.

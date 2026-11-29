@@ -136,7 +136,7 @@ Detalhe: `.claude/skills/pipeline-project-profile/reference/motivos.md`, seção
 | `design` | presente e não é mapa; falta `tool`, `mcp`, `file`, `pages` ou `references` (a mensagem nomeia a chave, como `design.file`). |
 | `design.tool` | diferente de `paper`. Mensagem: "ferramenta de design sem suporte no core: hoje só `paper`". |
 | `design.mcp`, `design.foundations` | não é texto não vazio (`foundations` só quando presente). |
-| `design.file` | com `tool: paper`, não começa com `https://app.paper.design/file/` seguido do id do arquivo. |
+| `design.file` | com `tool: paper`, não é `https://app.paper.design/file/<id>`, só com o id do arquivo (a URL de uma página, com `/<id da página>` depois, é recusada). |
 | `design.pages` | não é mapa não vazio; valor que não é texto não vazio (nomeie a chave, como `design.pages.<app>`). |
 | `design.references` | não é texto; começa com `/` ou contém `..`. |
 

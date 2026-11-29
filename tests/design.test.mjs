@@ -60,7 +60,7 @@ test('the profile contract names the design keys, the designer role and the refu
   assert.match(schema, /\| `roles\.designer` \| sim, com `design` no profile \|/);
   const profile = read('skills/pipeline-project-profile/SKILL.md');
   for (const row of ['design', 'design.tool', 'design.file', 'design.pages', 'design.references', 'team.roles.designer']) {
-    assert.match(profile, new RegExp(`\\| \`${row.replace('.', '\\.')}\` \\|`), row);
+    assert.match(profile, new RegExp(`\\| \`${row.replaceAll('.', '\\.')}\` \\|`), row);
   }
   assert.match(profile, /`observability` ou `design`, nada a conferir naquele grupo/);
   assert.match(section('skills/pipeline-project-profile/reference/motivos.md', 'Desenho'), /só `paper`/);
@@ -102,6 +102,10 @@ test('the designer messages and the conformity verdict are spelled the same by w
   for (const word of ['`CONFORME`', '`DIVERGE POR DECISÃO: <fonte>`', '`DIVERGE: <o que difere do desenho>`', '## Sugestões futuras']) {
     assert.ok(reader.includes(word), word);
   }
+  assert.match(role, /<pasta><tela>\/<estado>\/<viewport>\.jsx/, 'the designer freezes the JSX next to the PNG');
+  assert.match(section('skills/pipeline-execute-ticket/reference/implementacao.md', 'Desenho do ticket'), /sem chamar o MCP/);
+  assert.match(section('skills/pipeline-maestro/reference/designer.md', 'Mudança de desenho'), /`TRAVADO` antes do PR[^\n]*\*\*mesmo\*\* executor/);
+  assert.ok(section('skills/pipeline-maestro/reference/validacao-ux.md', 'Conformidade com o desenho').includes('--artboards <Design artboards: do ticket>'));
   const verdict = 'CONFORMIDADE <c>/<t> pares — APROVADO|REPROVADO';
   assert.ok(reader.includes(verdict));
   assert.ok(section('skills/pipeline-maestro/reference/validacao-ux.md', 'Conformidade com o desenho').includes(verdict));

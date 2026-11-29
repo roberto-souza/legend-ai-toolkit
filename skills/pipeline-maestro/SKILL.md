@@ -36,7 +36,10 @@ Motivos: `.claude/skills/pipeline-maestro/reference/despacho.md`.
 
 ### Desenho antes do ticket
 
-Só com `design:` no profile; sem a chave, nada muda. Demanda com tela nova, fluxo novo ou mudança de layout passa pelo designer antes do escritor: recrute `[DESIGNER] <team.roles.designer.tool>` sem `--role`, mande papel e demanda, o humano aprova no arquivo de design e, com `DESENHO PRONTO`, siga o escritor com o `decisoes.md`. Leia `.claude/skills/pipeline-maestro/reference/designer.md`, seção "Fase de desenho", e siga os passos; `TRAVADO: mudança de desenho` do executor: `.claude/skills/pipeline-maestro/reference/designer.md`, seção "Mudança de desenho".
+Só com `design:` no profile; sem a chave, nada muda.
+
+1. Tela nova, fluxo novo ou mudança de layout passa pelo designer antes do escritor: recrute `[DESIGNER] <team.roles.designer.tool>` sem `--role`, mande papel e demanda; o humano aprova o desenho; com `DESENHO PRONTO`, siga o escritor com o `decisoes.md`. Leia `.claude/skills/pipeline-maestro/reference/designer.md`, seção "Fase de desenho", e siga os passos.
+2. `TRAVADO: mudança de desenho` do executor: leia `.claude/skills/pipeline-maestro/reference/designer.md`, seção "Mudança de desenho", e siga os passos.
 
 ### Escritor de tickets sob demanda
 
@@ -145,7 +148,7 @@ Só com `team.capture`; sem a chave, cada PR da pilha passa por todas as etapas 
 
 O critério está em `<crit>`, seção "PR de app"; aqui fica a mecânica. Sem `<team.devices>` → pare aqui, além do motivo registrado no roteamento.
 
-Leia `.claude/skills/pipeline-maestro/reference/aparelhos.md`, seção "Passos da validação de app" (1 a 4), e siga os passos: roteiro de app, selo `screen` só no último roteiro, resposta do `<VAL-UI>` e, com `APROVADO` e `<team.roles.ux>`, "Validação de UX".
+1. Leia `.claude/skills/pipeline-maestro/reference/aparelhos.md`, seção "Passos da validação de app" (1 a 4), e siga os passos: roteiro, selo `screen` só no último roteiro, resposta do `<VAL-UI>` e, com `APROVADO` e `<team.roles.ux>`, "Validação de UX".
 
 ## Validação de UX
 

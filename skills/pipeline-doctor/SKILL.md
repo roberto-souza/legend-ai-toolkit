@@ -251,11 +251,13 @@ Os itens 3–6 e as linhas marcadas `(Passo 2)` dos itens 23, 24, 27, 30 e 31 ro
       sem resposta → `FALHA` "o MCP não responde", ação "abrir a ferramenta de design com o arquivo do projeto"; resposta de
       outro arquivo → `FALHA` com o nome que veio;
     - cada valor de `design.pages`, e `design.foundations` quando declarada, é uma página da resposta → senão `FALHA`
-      "página ausente no arquivo: <página>";
+      "página ausente no arquivo: <página>"; com `team:`, chave de `design.pages` que não é `app` de `team.portals` nem de
+      `team.devices` → `AVISO` com a chave ("página sem portal nem aparelho: a validação de tela não a alcança");
     - `.claude/skills/pipeline-maestro/roles/designer.md`, `.claude/skills/pipeline-maestro/reference/designer.md` e
       `.claude/skills/pipeline-write-ticket/reference/desenho.md` existem → senão `FALHA` com o arquivo, ação "reinstale pelo
       prompt 02-atualizar";
     - `<design.references>` inexistente → `AVISO` ("o designer cria na primeira demanda");
     - com `team:` e sem `team.capture` → `AVISO` "desenho sem `team.capture`: a validação de tela segue com nota de UX; a
       conformidade com o desenho é a leitura única da ferramenta de captura";
+    - nota `OK`, com `team.devices`: "o app segue com nota de UX; o desenho entra como decisão do solicitante";
     - nota `OK`: sem `team:`, "sem time: o `/pipeline-ticket` desenha pelo papel do designer".

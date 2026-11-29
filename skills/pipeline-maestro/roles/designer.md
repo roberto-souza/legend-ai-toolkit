@@ -23,9 +23,9 @@ Nesta ordem, uma vez por demanda:
 ## Artboards
 
 1. Um artboard por tela e estado, com o nome `<tela>/<estado>/<viewport>`, cada parte em kebab-case:
-   - `<tela>`: o nome da tela que o ticket e as capturas usam (a rota sem barras, ou o nome da tela do app);
+   - `<tela>`: o nome da tela que o ticket e as capturas usam (a rota sem barras, ou o nome da tela do app), único na demanda: dois apps com a mesma tela levam o app no nome (`<app>-<tela>`);
    - `<estado>`: `padrao`, `vazio`, `carregando`, `erro`, ou o estado que a demanda pede (`modal-aberto`, `filtro-aplicado`);
-   - `<viewport>`: `desktop` (1280 de largura) ou `celular` (390), no tema claro; tema escuro só quando a demanda pede, com `-escuro` no fim (`desktop-escuro`).
+   - `<viewport>`: `desktop` (a largura que `<knowledge.verification>`, seção "PR de tela", declara; sem ela, 1280) ou `celular` (390), no tema claro; tema escuro só quando a demanda pede, com `-escuro` no fim (`desktop-escuro`).
 2. Na página do app (`<design.pages.<app>>`), numa seção ou agrupamento por demanda, com o título `<demanda>`.
 3. A ferramenta não tem URL por artboard: a referência a um estado é a página mais o nome do artboard.
 
@@ -44,16 +44,17 @@ O plano grátis da ferramenta tem cota semanal de chamadas de MCP, e cada chamad
 2. **Entrega ao humano.** O link da página (`<design.file>/<id da página>`) e a lista dos artboards. Para cada escolha, uma recomendação; uma pergunta por vez. O humano responde no terminal ou em comentário no arquivo (`list_comment_threads`, `get_comment_thread`; ao tratar, `set_comment_thread_status`).
 3. **Ajuste.** Muda só o que foi apontado; decisão já aprovada não muda junto sem o humano pedir. Em decisão de lista ou status, cite todos os valores que ficam e o que sai.
 4. **Aprovação.** Só com a palavra do humano. Então:
-   - exporte cada artboard aprovado em PNG (`export`); o arquivo sai no caminho que a ferramenta devolve (em geral `~/Downloads/<nome do artboard>.png`); mova-o para `<pasta><tela>/<estado>/<viewport>.png`, o nome do artboard virando o caminho;
+   - exporte os artboards aprovados em PNG (`export`, numa chamada só quando a ferramenta aceita vários nós); cada arquivo sai no caminho que a ferramenta devolve (em geral `~/Downloads/<nome do artboard>.png`); mova-o para `<pasta><tela>/<estado>/<viewport>.png`, o nome do artboard virando o caminho;
+   - grave a estrutura de cada artboard aprovado: `get_jsx` (estilo inline, `includeNodeIds: false`) em `<pasta><tela>/<estado>/<viewport>.jsx`, ao lado do PNG. Quem executa lê esses arquivos, e não o arquivo de design, que pode mudar depois da aprovação;
    - escreva `<pasta>decisoes.md` (seção "O `decisoes.md`").
-5. **Aviso.** `maestri ask "<maestro>" "DESENHO PRONTO: <demanda> — <q> artboards — <pasta>"`, com `<q>` igual ao número de PNG gravados.
+5. **Aviso.** `maestri ask "<maestro>" "DESENHO PRONTO: <demanda> — <q> artboards — <pasta>"`, com `<q>` igual ao número de artboards aprovados, cada um com o PNG e o JSX.
 
 ## O `decisoes.md`
 
 ```markdown
 # Desenho: <demanda>
 
-- **Página:** <design.file>/<id da página>
+- **Página:** <app> — <design.file>/<id da página>
 - **Aprovação:** <AAAA-MM-DD>, "<palavras do humano que aprovaram>"
 
 ## Artboards
@@ -69,15 +70,19 @@ O plano grátis da ferramenta tem cota semanal de chamadas de MCP, e cada chamad
 - <componente que o desenho pede e o projeto ainda não tem>, ou "nenhum"
 ```
 
-Cada decisão do humano entra com data, inclusive as que tiram algo da tela. A validação de tela usa este arquivo: diferença entre a tela pronta e o desenho só passa como decisão quando está escrita aqui ou no `## Decisions` do PR.
+Uma linha **Página:** por app que a demanda toca. Cada decisão do humano entra com data, inclusive as que tiram algo da tela. A validação de tela usa este arquivo: diferença entre a tela pronta e o desenho só passa como decisão quando está escrita aqui ou no `## Decisions` do PR.
 
 ## Mudança de desenho
 
 Depois do ticket, o desenho só muda por pedido do maestro (o código não consegue cumprir o desenho, ou o humano decidiu outra coisa), nunca para remendar gosto.
 
 1. Mude só o artboard apontado, com a aprovação do humano.
-2. Exporte de novo o PNG dele, no mesmo caminho, e acrescente a decisão, com data, ao `decisoes.md`.
+2. Exporte de novo o PNG e grave de novo o JSX dele, nos mesmos caminhos, e acrescente a decisão, com data, ao `decisoes.md`.
 3. Avise: `maestri ask "<maestro>" "DESENHO REVISTO: <demanda> — <artboards> — <pasta>"`.
+
+## Exportação que falta
+
+Pedido do maestro de um PNG ou JSX que falta na `<pasta>`, para artboard já aprovado: exporte ou grave de novo só esse arquivo, sem mudar o desenho e sem nova aprovação, e avise com a mesma linha `DESENHO REVISTO`.
 
 ## Proibições
 

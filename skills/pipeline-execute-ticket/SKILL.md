@@ -82,7 +82,7 @@ description: |
 6. Defeito achado no caminho se conserta neste PR como item de `Also fixed` (nunca issue, follow-up ou card); arquivo extra sem esse item é desvio de escopo. Arquivo tocado sai no padrão declarado em `rules.md`; o que não tocou fica fora.
 7. Só dois freios, que viram pergunta ao humano (`AskUserQuestion`, opção recomendada primeiro), nunca card; o do implementador volta no "Open questions" dele: (1) **decisão que não é sua** (regra de negócio que ninguém fixou, comportamento combinado que muda, algo do "Out"); (2) **correção maior que o ticket** (passaria de ~400 linhas de diff, ou cai numa `<issues.titleUnit>` que o campo de unidade não declara). A resposta vira item de `Also fixed` ou de `## Decisions`.
 8. Mudou o módulo → atualize o module map no mesmo PR; mudança estrutural → atualize também `README.md` e `<knowledge.projectInstructions>`.
-9. Ticket com `Design page:` (`design:` no profile): leia os artboards pelo MCP, só leitura, e ponha os JSX e os PNG no brief; desenho que o código não cumpre é o freio (1). Leia `.claude/skills/pipeline-execute-ticket/reference/implementacao.md`, seção "Desenho do ticket", e siga os passos.
+9. Ticket com `Design page:` (`design:` no profile): leia os JSX e os PNG da pasta de `Design references:`, sem MCP, e ponha-os no brief; desenho que o código não cumpre é o freio (1). Leia `.claude/skills/pipeline-execute-ticket/reference/implementacao.md`, seção "Desenho do ticket", e siga os passos.
 
 ### 4.2 — O brief e a delegação
 

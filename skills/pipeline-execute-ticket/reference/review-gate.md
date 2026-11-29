@@ -83,7 +83,7 @@ Passos do passo 4 da Fase 5 de `.claude/skills/pipeline-execute-ticket/SKILL.md`
    - o range da rodada 1: `git diff <parent>...HEAD`, nunca a base do profile num ticket empilhado: diga no prompt qual é o `<parent>` e que o ticket anterior da pilha já foi revisado. Armadilha: `.claude/skills/pipeline-execute-ticket/reference/review-gate.md`, seção "Armadilhas";
    - o range da rodada `r` ≥ 2 (na mensagem ao mesmo revisor, ou no prompt de um novo): `git diff <Reviewed head da rodada r-1>..HEAD` (dois pontos), com o SHA de `grep -m1 '^Reviewed head:' <scratchpad>/review-<n>-r<r-1>.md` → o laudo não tem a linha: relance a rodada `r` com o range da rodada 1 e diga o motivo no `## Test plan`. Motivo: `.claude/skills/pipeline-execute-ticket/reference/review-gate.md`, seção "Rodada 2 em diante";
    - na rodada `r` ≥ 2, os achados triados das rodadas anteriores, dos dois laudos: cada um como procede → o que foi pedido, ou descartado → a evidência;
-   - ticket com `Design page:` e diff de tela: os caminhos dos JSX do desenho (`.claude/skills/pipeline-execute-ticket/reference/implementacao.md`, seção "Desenho do ticket") e dos PNG de referência.
+   - ticket com `Design page:` e diff de tela: os caminhos dos PNG e dos JSX de cada artboard, da pasta de `Design references:` (`.claude/skills/pipeline-execute-ticket/reference/implementacao.md`, seção "Desenho do ticket").
 
 ## Revisor fora do Claude Code ou indisponível
 

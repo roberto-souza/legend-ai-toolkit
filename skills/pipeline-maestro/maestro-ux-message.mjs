@@ -8,9 +8,10 @@
  * A round with more images than `--max-images` is split into parts, one clean session each: every part writes its own
  * report file, and the last one also reads the earlier reports and writes the final one (`laudo.md`).
  *
- * With `--design <folder>` (the approved design of the ticket), the reading is a conformity check instead of a UX score:
- * every scenario with a `design` artboard name is paired with `<folder>/<artboard>.png`, the folder's `decisoes.md` is
- * copied verbatim, both seals are given on `APROVADO`, and a pair counts as two images when the round is split.
+ * With `--design <folder>` and `--artboards <list>` (the approved design of the ticket and its `Design artboards:`), the
+ * reading is a conformity check instead of a UX score: every scenario with a `design` artboard name is paired with
+ * `<folder>/<artboard>.png`, every listed artboard must have its scenario, the folder's `decisoes.md` is copied verbatim,
+ * both seals are given on `APROVADO`, and a pair counts as two images when the round is split.
  *
  * Writes `<dir>/leitura-parte-<i>.md` and prints each path on its own line. Older parts and reports (`laudo.md`,
  * `laudo-parte-<i>.md`) are removed first, so a report in the folder always answers the current message.
@@ -18,7 +19,7 @@
  * Usage: node maestro-ux-message.mjs --dir <round folder> --pr <n> --branch <branch> --sha <sha> --round <k>
  *   --root <main checkout> --screens <screen>[,<screen>...] [--stamps screen,ux|ux|none] [--pr-body <file>]
  *   [--mobile-first <app>[,<app>...]] [--audience <app>=<text>]... [--pontual <png>=<validator line>]...
- *   [--section <PR body heading>]... [--max-images 80] [--design <approved design folder>]
+ *   [--section <PR body heading>]... [--max-images 80] [--design <approved design folder> --artboards <artboard>[,<artboard>...]]
  */
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import * as path from 'node:path';
@@ -43,6 +44,8 @@ export function parseArgs(argv) {
   for (const name of REQUIRED) if (!flags[name]) throw new Error(`missing --${name}`);
   flags.stamps ??= 'screen,ux';
   if (!['screen,ux', 'ux', 'none'].includes(flags.stamps)) throw new Error(`--stamps must be screen,ux, ux or none`);
+  if (flags.design && !flags.artboards) throw new Error('--design needs --artboards (the Design artboards: of the ticket)');
+  if (flags.artboards && !flags.design) throw new Error('--artboards needs --design');
   flags.maxImages = Number(flags['max-images'] ?? 80);
   if (!Number.isInteger(flags.maxImages) || flags.maxImages < 1) throw new Error('--max-images must be a positive integer');
   return flags;
@@ -101,12 +104,23 @@ export function collect(dir, flags) {
   const siblings = items.filter(item => item.kind === 'irma');
   const createdFile = path.join(dir, 'dados-criados.md');
   const created = existsSync(createdFile) ? readFileSync(createdFile, 'utf8').trim() : '';
-  return { steps: pairWithDesign(steps, flags.design), siblings, created, screens, designDecisions: designDecisions(flags.design) };
+  return { steps: pairWithDesign(steps, flags), siblings, created, screens, designDecisions: designDecisions(flags.design) };
 }
 
-/** Adds the approved artboard image to every step that names one; a missing image stops the message. */
-function pairWithDesign(steps, folder) {
+/**
+ * Adds the approved artboard image to every step that names one. The pairs must match the ticket list both ways: an
+ * unknown name, a listed artboard without its scenario or a missing image stops the message, so a round never approves
+ * with fewer pairs than the design has.
+ */
+function pairWithDesign(steps, { design: folder, artboards }) {
   if (!folder) return steps;
+  const listed = artboards.split(',').map(name => name.trim()).filter(Boolean);
+  for (const step of steps) {
+    if (step.design && !listed.includes(step.design)) throw new Error(`scenario ${step.id} names artboard ${step.design}, not in --artboards`);
+  }
+  for (const name of listed) {
+    if (!steps.some(step => step.design === name)) throw new Error(`missing pair for artboard ${name}`);
+  }
   return steps.map(step => {
     if (!step.design) return step;
     const designFile = path.join(folder, `${step.design}.png`);
@@ -171,11 +185,12 @@ function stampCommands(flags, report) {
   const gate = `node ${quote(`${flags.root}/.claude/pipeline/core/pipeline-gate.mjs`)}`;
   const reading = flags.design ? 'leitura de conformidade' : 'leitura única';
   const lines = [];
+  const approved = flags.design ? 'só com APROVADO no laudo de tela e na CONFORMIDADE' : 'só no APROVADO';
   if (flags.stamps === 'screen,ux') {
-    lines.push(`- só no APROVADO: ${gate} stamp screen --pr ${flags.pr} --sha ${flags.sha} --evidence ${quote(`${reading} rodada ${flags.round}: laudo ${report}`)}`);
+    lines.push(`- ${approved}: ${gate} stamp screen --pr ${flags.pr} --sha ${flags.sha} --evidence ${quote(`${reading} rodada ${flags.round}: laudo ${report}`)}`);
   }
   if (flags.stamps !== 'none' && flags.design) {
-    lines.push(`- só no APROVADO: ${gate} stamp ux --pr ${flags.pr} --sha ${flags.sha} --evidence ${quote(`${reading} rodada ${flags.round}: CONFORMIDADE <c>/<t> pares, laudo ${report}`)}`);
+    lines.push(`- ${approved}: ${gate} stamp ux --pr ${flags.pr} --sha ${flags.sha} --evidence ${quote(`${reading} rodada ${flags.round}: CONFORMIDADE <c>/<t> pares, laudo ${report}`)}`);
   } else if (flags.stamps !== 'none') {
     lines.push(`- só com APROVADO e PRONTO: ${gate} stamp ux --pr ${flags.pr} --sha ${flags.sha} --evidence ${quote(`${reading} rodada ${flags.round}: MÉDIA <n>/10, laudo ${report}`)}`);
   }
