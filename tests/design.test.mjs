@@ -91,7 +91,7 @@ test('the ticket design lines are the ones the executor, the maestro and the rev
 test('the designer messages and the conformity verdict are spelled the same by who writes and who reads them', () => {
   const role = read('skills/pipeline-maestro/roles/designer.md');
   const maestro = read('skills/pipeline-maestro/reference/designer.md');
-  for (const line of ['DESENHO PRONTO: <demanda> — <q> artboards — <pasta>', 'DESENHO REVISTO: <demanda> — <artboards> — <pasta>']) {
+  for (const line of ['DESENHO PRONTO: <demanda> — <q> artboards — <pasta>', 'DESENHO REVISTO: <demanda> — <artboards> — <pasta>', 'EXPORTAÇÃO PRONTA: <demanda> — <artboards> — <pasta>']) {
     assert.ok(role.includes(line), `role: ${line}`);
     assert.ok(maestro.includes(line), `maestro: ${line}`);
   }
@@ -105,7 +105,10 @@ test('the designer messages and the conformity verdict are spelled the same by w
   assert.match(role, /<pasta><tela>\/<estado>\/<viewport>\.jsx/, 'the designer freezes the JSX next to the PNG');
   assert.match(section('skills/pipeline-execute-ticket/reference/implementacao.md', 'Desenho do ticket'), /sem chamar o MCP/);
   assert.match(section('skills/pipeline-maestro/reference/designer.md', 'Mudança de desenho'), /`TRAVADO` antes do PR[^\n]*\*\*mesmo\*\* executor/);
-  assert.ok(section('skills/pipeline-maestro/reference/validacao-ux.md', 'Conformidade com o desenho').includes('--artboards <Design artboards: do ticket>'));
+  const conformity = section('skills/pipeline-maestro/reference/validacao-ux.md', 'Conformidade com o desenho');
+  assert.ok(conformity.includes('--artboards <artboards da rodada>'));
+  assert.match(conformity, /revalidação parcial[^\n]*só os das telas recapturadas/);
+  assert.match(role, /`<tela>\/<estado>\/<viewport>` \(<app>\)/, 'each artboard names its app');
   const verdict = 'CONFORMIDADE <c>/<t> pares — APROVADO|REPROVADO';
   assert.ok(reader.includes(verdict));
   assert.ok(section('skills/pipeline-maestro/reference/validacao-ux.md', 'Conformidade com o desenho').includes(verdict));

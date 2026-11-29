@@ -59,7 +59,7 @@ O plano grátis da ferramenta tem cota semanal de chamadas de MCP, e cada chamad
 
 ## Artboards
 
-- `<tela>/<estado>/<viewport>` — <o que o artboard mostra, em uma frase>
+- `<tela>/<estado>/<viewport>` (<app>) — <o que o artboard mostra, em uma frase>
 
 ## Decisões
 
@@ -82,7 +82,7 @@ Depois do ticket, o desenho só muda por pedido do maestro (o código não conse
 
 ## Exportação que falta
 
-Pedido do maestro de um PNG ou JSX que falta na `<pasta>`, para artboard já aprovado: exporte ou grave de novo só esse arquivo, sem mudar o desenho e sem nova aprovação, e avise com a mesma linha `DESENHO REVISTO`.
+Pedido do maestro de um PNG ou JSX que falta na `<pasta>`, para artboard já aprovado: exporte ou grave de novo só esse arquivo, sem mudar o desenho e sem nova aprovação, e avise: `maestri ask "<maestro>" "EXPORTAÇÃO PRONTA: <demanda> — <artboards> — <pasta>"`.
 
 ## Proibições
 

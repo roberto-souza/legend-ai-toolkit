@@ -22,7 +22,7 @@ Antes do escritor de tickets (`.claude/skills/pipeline-maestro/SKILL.md`, seçã
 3. Recrute o designer ("Recrutar o designer"), se ele não está de pé, e mande a demanda: `maestri ask "<DESIGNER>" "Demanda <demanda>: <texto da demanda>. Apps: <apps que ela toca>. Páginas: <design.pages de cada app>."`.
 4. O humano conversa com o designer no terminal dele e aprova no arquivo de design. O maestro não aprova, não opina sobre gosto e não responde pelo humano.
 5. `TRAVADO` do designer → `maestri notify` e a pergunta ao humano; MCP que não responde quase sempre é a ferramenta fechada ou outro arquivo aberto.
-6. Espere a mensagem `DESENHO PRONTO: <demanda> — <q> artboards — <pasta>`. Confira: `<pasta>decisoes.md` existe, com a linha **Aprovação:** e uma linha **Página:** por app da demanda, e `find <pasta> -name '*.png' | wc -l` e `find <pasta> -name '*.jsx' | wc -l` são `<q>`, igual ao número de artboards em `## Artboards`. Falta → devolva ao designer com o que falta.
+6. Espere a mensagem `DESENHO PRONTO: <demanda> — <q> artboards — <pasta>`. Confira: `<pasta>decisoes.md` existe, com a linha **Aprovação:**, uma linha **Página:** por app da demanda e o app de cada artboard em `## Artboards`, e `find <pasta> -name '*.png' | wc -l` e `find <pasta> -name '*.jsx' | wc -l` são `<q>`, igual ao número de artboards em `## Artboards`. Falta → devolva ao designer com o que falta.
 7. Siga "Escritor de tickets sob demanda" com `/pipeline-ticket <demanda>. Desenho aprovado: <pasta>decisoes.md`. Sem `team.roles.ticketWriter`, diga ao humano para rodar `/pipeline-ticket` com esse caminho.
 8. Dispense o designer só quando o humano disser: ele volta na mudança de desenho.
 
@@ -36,9 +36,9 @@ Antes do escritor de tickets (`.claude/skills/pipeline-maestro/SKILL.md`, seçã
 
 ## Exportação que falta
 
-1. Vale quando a mensagem da leitura para com `missing design reference <arquivo>`, ou quando falta o JSX de um artboard.
+1. Vale quando a mensagem da leitura para com `missing design reference <arquivo>`, ou quando o executor para com `TRAVADO: desenho sem PNG: <artboards>`. O JSX que falta o executor lê sozinho, pelo MCP.
 2. Confira o nome do artboard contra o `Design artboards:` do ticket. Nome diferente → o defeito é do cenário: novo pedido de capturas ao executor, na mesma rodada, com o nome certo.
-3. Nome certo e arquivo ausente → peça ao designer a exportação: `maestri ask "[DESIGNER] <team.roles.designer.tool>" "Exportação que falta: <artboards> em <pasta>"` (`.claude/skills/pipeline-maestro/roles/designer.md`, seção "Exportação que falta"); sem mudança de desenho e sem aprovação nova. Com `DESENHO REVISTO`, gere a mensagem de novo.
+3. Nome certo e arquivo ausente → peça ao designer a exportação: `maestri ask "[DESIGNER] <team.roles.designer.tool>" "Exportação que falta: <artboards> em <pasta>"` (`.claude/skills/pipeline-maestro/roles/designer.md`, seção "Exportação que falta"); sem mudança de desenho e sem aprovação nova. Com `EXPORTAÇÃO PRONTA: <demanda> — <artboards> — <pasta>`, gere a mensagem de novo ou, no `TRAVADO` do executor, responda ao **mesmo** executor, sem reiniciar: `maestri ask "[EXECUTOR] <team.roles.executor.tool>" "PNG exportado: <artboards> em <pasta>; siga o ticket"`, e re-arme o sentinela.
 
 ## Armadilhas do designer
 
