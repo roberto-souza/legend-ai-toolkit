@@ -67,6 +67,8 @@ Detalhe: `.claude/skills/pipeline-project-profile/reference/motivos.md`, seção
 | `team.roles.ticketWriter`, `team.roles.validatorBackup`, `team.roles.illustrator` | presente sem `command`. |
 | `team.roles.designer` | presente sem `command`; ausente com `design:` no profile. Mensagem da ausência: "com `design:`, o desenho do time é do designer". |
 | `team.roles.ux` | presente sem `command`, `dir` ou `audience`. |
+| `team.roles.po` | presente sem `command` ou `dir`. |
+| `team.overlays` | caminho absoluto, com `..`, ou dentro de `.claude/pipeline/core/`. |
 | `team.roles.ux.siblings` | chave que não é `app` de nenhum item de `team.portals` ou `team.devices`; item de `team.roles.ux.siblings.<app>` sem `name`, `route` ou `pattern`; `name` repetido dentro do mesmo `app`. A mensagem nomeia a chave com o índice a partir de 0: `team.roles.ux.siblings.<app>[2].pattern`, `team.roles.ux.siblings.<app>[3].name`. |
 | `team.portals` | vazio, ou item sem `name` ou `url`. |
 | `team.capture` | presente sem `command`; `command` sem `{scenarios}`, `{sha}`, `{out}` ou `{root}` (a mensagem nomeia o que falta); presente sem `team.roles.ux` ("a leitura única das capturas é da UX"). Motivo: `.claude/skills/pipeline-project-profile/reference/motivos.md`, seção "Ferramenta de captura". |

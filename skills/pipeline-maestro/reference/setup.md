@@ -22,6 +22,7 @@ Os motivos dos passos de `.claude/skills/pipeline-maestro/SKILL.md`, seção "Se
 
 - Apagar o floor apaga o clone onde o executor trabalha.
 - A raiz do clone vai para `## Decisões`, para uma sessão nova achá-la sem o histórico (os `udid` e o slug do tenant já estão lá).
+- Floor que já existe (retomada, demanda nova) se reaproveita. Antes do primeiro despacho, deixe o clone na base atualizada: `git switch <branches.base> && git pull --ff-only` na raiz do clone. Clone com mudança local → pare e pergunte ao humano; nunca descarte.
 
 ## Quem cria os portais
 

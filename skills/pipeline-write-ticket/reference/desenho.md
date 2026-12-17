@@ -16,6 +16,6 @@ Só com `design:` no profile; sem a chave, vale a proposta visual de `.claude/sk
 ## Por que o desenho antes
 
 - A rodada de UX depois do código discutia gosto no PR, quando mudar a tela custa correção, revisão delta e revalidação; no desenho, a mesma mudança custa um ajuste no arquivo.
-- Um arquivo por projeto, com uma página por app, é o repositório oficial das telas: o ticket aponta a página e os artboards, nunca uma cópia.
+- Um arquivo por projeto, com uma página de referência por app e uma página por tela de demanda, é o repositório oficial das telas: o ticket aponta as páginas e os artboards, nunca uma cópia.
 - O PNG exportado na aprovação congela o que o humano aprovou. O arquivo de design pode mudar depois; a validação compara com o aprovado, e a mudança passa pelo `decisoes.md`.
 - Sem time, a sessão do ticket desenha pelo mesmo papel do designer: as regras de sistema, de artboard e de economia de chamadas são as mesmas.

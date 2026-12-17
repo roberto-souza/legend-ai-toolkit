@@ -5,6 +5,7 @@ Os motivos dos passos de `.claude/skills/pipeline-maestro/SKILL.md`, seção "De
 ## O maestro faz fetch e switch
 
 - O `git fetch` e o `git switch` da branch do PR são do maestro, no checkout principal, porque o sandbox de escrita do validador de API não escreve em `.git`.
+- Branch reescrita depois de uma correção (`push --force-with-lease`) faz o `git pull --ff-only` falhar, e `git reset --hard` é bloqueado como destrutivo. Saída: `git fetch origin` e `git switch --detach origin/<branch>`, que não destrói nada; o SHA se confere igual, contra `headRefOid`.
 - Só o maestro sobe o ambiente de dev, no checkout principal: o motivo é a colisão de porta com o checkout principal (a armadilha completa, com o sintoma: parágrafo **Servidor do executor no clone.** de `.claude/skills/pipeline-maestro/reference/armadilhas.md`, seção "Ambiente de dev").
 - O pedido de capturas vai ao executor porque ele roda o script em minutos, onde o roteiro de portal levava cerca de 1 h por PR, e sem os artefatos do portal sem foco. O motivo do script: `.claude/skills/pipeline-maestro/reference/captura.md`, seção "Captura pelo script".
 
@@ -28,6 +29,16 @@ Os motivos dos passos de `.claude/skills/pipeline-maestro/SKILL.md`, seção "De
 ## A pilha inteira antes do merge
 
 - A pilha inteira fica disponível para correção: um bug achado na validação de um PR de baixo é corrigido na branch certa, e não num PR de cima nem depois do merge.
+
+## Conferência do humano pelo topo
+
+Passos do passo 3 de `.claude/skills/pipeline-maestro/SKILL.md`, seção "PR validado":
+
+1. A branch do topo da pilha contém todas as de baixo: uma conferência só, nela, cobre a pilha inteira.
+2. Antes do `maestri notify`, deixe o checkout principal no topo: `git fetch origin` e `git switch --detach origin/<branch do topo>`, com o ambiente de dev no ar.
+3. O notify diz que o ambiente está no topo, para o humano conferir à mão o que a captura não prova (hover, sensação de uso, animação).
+4. Até o notify, silêncio: nenhum aviso por PR nem por etapa (seção "Sem notify por PR").
+5. Correção que o humano pede nessa conferência vai ao executor reiniciado (`.claude/skills/pipeline-maestro/SKILL.md`, seção "Fila e despacho", passo 5), na branch do PR que introduziu o defeito, nunca no topo. Depois do `PILHA PRONTA`, faça a revalidação parcial (seção "Revalidação parcial") só das telas que a correção mudou, e volte ao passo 2.
 
 ## Por que conferir a release
 
@@ -67,8 +78,8 @@ Passos dos passos (os números são os de `.claude/skills/pipeline-maestro/SKILL
    `maestri recruit "[TICKET] <team.roles.ticketWriter.tool>" --command "<team.roles.ticketWriter.command>" --dir <raiz do checkout principal>`.
    Com `<team.roles.ticketWriter.model>` declarado, rode `maestri check "[TICKET] <team.roles.ticketWriter.tool>"` e confira
    no cabeçalho do terminal que o modelo é esse, como no passo **Conferir o executor.** de `.claude/skills/pipeline-maestro/SKILL.md`, seção "Setup do time"; não é → dispense e recrute de novo.
-3. Mande a demanda: `maestri ask "[TICKET] <team.roles.ticketWriter.tool>" "/pipeline-ticket <demanda>"`.
-4. **O humano responde as perguntas direto nesse terminal.** O maestro acompanha com `maestri check` e não responde por ele.
+3. Antes de mandar, aponte ao humano as decisões que a demanda deixa em aberto, numa pergunta só, com a opção recomendada primeiro. Mande a demanda completa, com as respostas, os caminhos das capturas que o humano deu e o recorte sugerido: `maestri ask "[TICKET] <team.roles.ticketWriter.tool>" "/pipeline-ticket <demanda>"`.
+4. **O humano responde as perguntas direto nesse terminal.** O maestro acompanha com `maestri check` e não responde por ele. Pergunta esperando o humano (`Enter to select` na tela) → `maestri notify` curto (até 500 caracteres) e uma linha no chat.
 5. Com os tickets criados, mova para `Ready` no board **só o que o humano autorizou** (`.claude/skills/pipeline-github-tickets/SKILL.md`, seção "Mover o card"); o resto fica em `Backlog`.
 6. Dispense o terminal: `maestri dismiss "[TICKET] <team.roles.ticketWriter.tool>"`. O escritor não fica parado no canvas.
 

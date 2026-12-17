@@ -5,16 +5,16 @@ description: |
   Use quando: "monta o time", "sobe o maestro", "orquestra a fila no Maestri", "despacha a coluna Ready", "valida os PRs no Maestri".
 ---
 
-O maestro é a sessão que invoca esta skill: despacha, acompanha e mantém a nota de estado; **nunca edita código** e nunca grava selo. O executor roda o `/pipeline-execute` num clone isolado; os validadores percorrem um roteiro fechado por PR, com o critério de `<knowledge.verification>`. O merge é do humano. A especialista de UX e o validador de reserva entram quando o profile os declara. Fato do repositório vem do profile (`<team.…>`, `<board.…>`, `<repo>`, `<branches.base>`); processo, daqui (`.claude/skills/pipeline-maestro/reference/setup.md`).
+O maestro é a sessão que invoca esta skill: despacha, acompanha e mantém a nota de estado; **nunca edita código** e nunca grava selo. O executor roda o `/pipeline-execute` num clone isolado; os validadores percorrem um roteiro fechado por PR, com o critério de `<knowledge.verification>`. O merge é do humano. Fato do repositório vem do profile (`<team.…>`, `<board.…>`, `<repo>`, `<branches.base>`); processo, daqui (`.claude/skills/pipeline-maestro/reference/setup.md`).
 
-Notação: `<raiz>` é a raiz do checkout principal (`git rev-parse --show-toplevel`); `<EXEC>`, `<VAL-API>`, `<VAL-UI>`, `<UX>`, `<VAL-2>` são os terminais `[EXECUTOR]`, `[VALIDADOR API]`, `[VALIDADOR UI]`, `[UX]` e `[VALIDADOR 2]` seguidos de `<team.roles.<papel>.tool>`; `<gate>` é `node <raiz>/.claude/pipeline/core/pipeline-gate.mjs`; `<crit>` é `<knowledge.verification>`; `<roles>` é `.claude/skills/pipeline-maestro/roles`. 
+Notação: `<raiz>` é a raiz do checkout principal (`git rev-parse --show-toplevel`); `<EXEC>`, `<VAL-API>`, `<VAL-UI>`, `<UX>`, `<VAL-2>` são os terminais `[EXECUTOR]`, `[VALIDADOR API]`, `[VALIDADOR UI]`, `[UX]` e `[VALIDADOR 2]` seguidos de `<team.roles.<papel>.tool>`; `<gate>` é `node <raiz>/.claude/pipeline/core/pipeline-gate.mjs`; `<crit>` é `<knowledge.verification>`; `<roles>` é `.claude/skills/pipeline-maestro/roles`. Papel mandado a terminal vai resolvido: `.claude/pipeline/core/profile-schema.md`, seção "`team`", parágrafo **Papel resolvido.**
 
 ## Entrada
 
 1. Carregue `pipeline-project-profile` primeiro (a trava de repositório vem antes de qualquer `gh`).
 2. Profile sem `team:` → pare: este repositório não orquestra no Maestri. Sem `knowledge.verification` (ou arquivo ausente) → pare: a orquestração exige o critério de verificação.
 3. Exija `maestri` no PATH e a sessão em Maestro Mode (`maestri list` responde); senão pare e mostre a saída.
-4. Com `<team.roles.maestro.model>`, confira o modelo da sessão e avise o usuário se diferir (aviso, não parada; `.claude/skills/pipeline-maestro/reference/setup.md`, seção "Modelo do maestro").
+4. Com `<team.overlays>/maestro.md`, leia-o (camada do projeto: acrescenta regra, nunca remove). Com `<team.roles.maestro.model>`, confira o modelo da sessão e avise o usuário se diferir (aviso, não parada; `.claude/skills/pipeline-maestro/reference/setup.md`, seção "Modelo do maestro").
 5. Liste os comandos `maestri` (`check`, `ask`, `note`, `portal`, `recruit`, `dismiss`, `role`, `routine`, `notify`, `floor`, `connect`, `list`) e os `.claude/skills/pipeline-maestro/maestro-*` (sentinela, mensagem e fila da UX) que o `.claude/settings.local.json` (nunca versionado) precisa liberar.
 6. **Retomada.** `maestri list` mostra a nota `<team.note>` → leia a nota, confira em `maestri list` quais terminais existem e rode do "Setup do time" só os passos cujo resultado falta; nunca se apoie no histórico da conversa. Pilha em `## Em execução` → re-arme o sentinela (passo **Monitor.**). Detalhe: `.claude/skills/pipeline-maestro/reference/despacho.md`, seção "Uma sessão por demanda".
 
@@ -23,7 +23,7 @@ Notação: `<raiz>` é a raiz do checkout principal (`git rev-parse --show-tople
 1. Terminais: os da notação.
 2. **Clone isolado.** `maestri floor create "<nome>"`; a raiz do clone é a que o comando informa (`maestri floor list`). Nunca apague o floor (apaga o clone). Grave a raiz em `## Decisões` (`.claude/skills/pipeline-maestro/reference/setup.md`, seção "O floor não se apaga").
 3. **Executor.** `maestri recruit "<EXEC>" --command "<team.roles.executor.command>" --dir <raiz do clone>`, **sem `--role`** (`.claude/skills/pipeline-maestro/reference/setup.md`, seção "Executor sem role e com dir").
-4. **Papel do executor.** Depois de **cada** subida, mande `.claude/skills/pipeline-maestro/roles/executor.md` resolvido: `maestri ask "<EXEC>" "<conteúdo>"`.
+4. **Papel do executor.** Depois de **cada** subida, mande `<roles>/executor.md` resolvido: `maestri ask "<EXEC>" "<conteúdo>"`.
 5. **Conferir o executor.** `maestri check "<EXEC>"`: o cabeçalho mostra a raiz do clone e, com `<team.roles.executor.model>`, o modelo declarado; diferente → `maestri dismiss`, recrute de novo e nunca siga.
 6–7. **Validadores.** Papel "Validador API" (`<roles>/validador-api.md` resolvido, `maestri role create`) e `maestri recruit "<VAL-API>" --role "Validador API"`; `maestri recruit "<VAL-UI>" --dir <raiz>` **sem `--role`**, com `<roles>/validador-ui.md` enviado por `maestri ask`. Leia `.claude/skills/pipeline-maestro/reference/setup.md`, seção "Recrutar os validadores", e siga os passos.
 8. **Nota de estado.** `maestri note create "<conteúdo>" --name "<team.note>"` com `## Fila`, `## Em execução`, `## Em validação`, `## Pronto para merge` e `## Decisões` (já com o slug do tenant de teste **e a raiz do clone**); sem slug conhecido, pergunte ao usuário antes de seguir.
@@ -33,6 +33,10 @@ Notação: `<raiz>` é a raiz do checkout principal (`git rev-parse --show-tople
 ## Despacho e acompanhamento
 
 Motivos: `.claude/skills/pipeline-maestro/reference/despacho.md`.
+
+### Proposta de produto
+
+Só com `team.roles.po`; sem a chave, nada muda. Demanda com regra de negócio nova ou várias partes passa pelo PO, antes do desenho e do escritor, até `PROPOSTA PRONTA`: leia `.claude/skills/pipeline-maestro/reference/po.md` e siga os passos.
 
 ### Desenho antes do ticket
 
@@ -83,7 +87,7 @@ Demanda nova, sem ticket: o maestro não escreve ticket, recruta o escritor e sa
 ### Validador de reserva
 
 1. Vale quando o validador de API **ou** o de tela responde sem cota (recusa por limite de uso). Sem `team.roles.validatorBackup` → pare, avise o usuário e não despache a ninguém.
-2–6. Recrute `<VAL-2>` sem `--role`, mande o papel de quem caiu, ligue-o à nota e despache o mesmo roteiro com o selo do papel que substitui (portais com ` 2` no `name` se é o de tela); a nota registra quem validou. Leia `.claude/skills/pipeline-maestro/reference/despacho.md`, seção "Passos do validador de reserva", e siga os passos.
+2–6. Recrute `<VAL-2>` sem `--role`, mande o papel de quem caiu, ligue-o à nota e despache o mesmo roteiro com o selo do papel que substitui; a nota registra quem validou. Leia `.claude/skills/pipeline-maestro/reference/despacho.md`, seção "Passos do validador de reserva", e siga os passos.
 
 ### Achado do validador
 
@@ -97,7 +101,7 @@ Demanda nova, sem ticket: o maestro não escreve ticket, recruta o escritor e sa
 
 1. PR com tela e `<team.roles.ux>`: o `APROVADO` de tela vai para "Validação de UX" e o item só vai a `## Pronto para merge` com o `PRONTO` aceito ("Conferência do `PRONTO`").
 2. Nos demais: `check --pr <pr>` saindo 0 → `## Pronto para merge` anotando que aguarda o resto da pilha, **sem notify** (`.claude/skills/pipeline-maestro/reference/despacho.md`, seção "Sem notify por PR").
-3. Pilha inteira validada → `check --pr` em **cada** PR, todos saindo 0, depois `maestri notify "pilha pronta para merge: PR #<a>, #<b>, …"` na ordem de merge.
+3. Pilha inteira validada → `check --pr` em **cada** PR, todos saindo 0, deixe o checkout no topo da pilha e mande `maestri notify "pilha pronta para merge: PR #<a>, #<b>, …"` na ordem de merge (`.claude/skills/pipeline-maestro/reference/despacho.md`, seção "Conferência do humano pelo topo").
 
 ### Merge
 
@@ -128,7 +132,7 @@ O critério está em `<crit>`, seção "PR de API"; antes de escrever o roteiro,
 
 O critério está em `<crit>`, seção "PR de tela"; antes de escrever o roteiro, leia `.claude/skills/pipeline-maestro/reference/validacao-tela.md`, seção "Passos", e siga os passos (1 a 16). Sem `<team.roles.ux>` → pare e diga ao humano que as capturas vão para a pasta de `team.roles.ux`, que precisa estar declarada.
 
-**Com `team.capture`.** No navegador, os passos 2 a 7 abaixo (passos 3 a 16 do detalhe) dão lugar a `.claude/skills/pipeline-maestro/reference/validacao-tela.md`, seção "Passos com a ferramenta": variantes pelo diff, o executor escreve só cenários, medida em `FALHA` reprova sem leitura visual, passos pontuais sem selo e a leitura única da UX, que grava `screen` e `ux`. A mensagem da UX sai do `maestro-ux-message.mjs`, nunca escrita à mão, e vai pela fila `maestro-ux-queue.sh` (`.claude/skills/pipeline-maestro/reference/validacao-ux.md`, seção "Leitura única", passos 2 e 3). Sem a chave, nada muda.
+**Com `team.capture`.** No navegador, os passos 2 a 7 abaixo (passos 3 a 16 do detalhe) dão lugar a `.claude/skills/pipeline-maestro/reference/validacao-tela.md`, seção "Passos com a ferramenta". A mensagem da UX sai do `maestro-ux-message.mjs`, nunca escrita à mão, e vai pela fila `maestro-ux-queue.sh` (`.claude/skills/pipeline-maestro/reference/validacao-ux.md`, seção "Leitura única", passos 2 e 3). Sem a chave, nada muda.
 
 **Com `design:`.** Ticket com `Design references:` leva ao pedido os pares artboard × captura, e a leitura única é de conformidade, sem nota: `.claude/skills/pipeline-maestro/reference/validacao-ux.md`, seção "Conformidade com o desenho".
 
@@ -142,7 +146,7 @@ O critério está em `<crit>`, seção "PR de tela"; antes de escrever o roteiro
 
 ### Validação PR a PR
 
-Só com `team.capture`; sem a chave, cada PR da pilha passa por todas as etapas antes do próximo. Com a chave, o executor captura o PR k+1 enquanto a UX lê o k: leia `.claude/skills/pipeline-maestro/reference/validacao-tela.md`, seção "Validação PR a PR", e siga os passos.
+Só com `team.capture`; sem a chave, cada PR da pilha passa por todas as etapas antes do próximo. Com a chave, leia `.claude/skills/pipeline-maestro/reference/validacao-tela.md`, seção "Validação PR a PR", e siga os passos.
 
 ## Validação de app
 
@@ -152,7 +156,7 @@ O critério está em `<crit>`, seção "PR de app"; aqui fica a mecânica. Sem `
 
 ## Validação de UX
 
-Régua: `.claude/skills/pipeline-maestro/roles/ux.md`; critério: `<crit>`, seção "Nota de UX"; irmãs e conferência: `.claude/pipeline/core/ux-reference.md`. Leia `.claude/skills/pipeline-maestro/reference/validacao-ux.md`, seção "Passos" (1 a 12), e siga os passos. Sem `<team.roles.ux>` → pule esta seção. Com `team.capture`, a tela web segue `.claude/skills/pipeline-maestro/reference/validacao-ux.md`, seção "Leitura única", no lugar dos passos 1 a 6 abaixo (1 a 12 do detalhe).
+Régua: `<roles>/ux.md`; critério: `<crit>`, seção "Nota de UX"; irmãs e conferência: `.claude/pipeline/core/ux-reference.md`. Leia `.claude/skills/pipeline-maestro/reference/validacao-ux.md`, seção "Passos" (1 a 12), e siga os passos. Sem `<team.roles.ux>` → pule esta seção. Com `team.capture`, a tela web segue `.claude/skills/pipeline-maestro/reference/validacao-ux.md`, seção "Leitura única", no lugar dos passos 1 a 6 abaixo (1 a 12 do detalhe).
 
 1. Confira o roteiro de tela ou app `APROVADO` e `pipeline/ux` no `check`.
 2. Reúna as capturas (tela web: as do executor, com novo pedido na rodada `k` se voltou da "Conferência do `PRONTO`"; app: roteiro fechado ao `<VAL-UI>`, um aparelho × claro/escuro) e as irmãs de `<team.roles.ux.siblings>`; envie `maestri ask "<UX>"` com PR/branch/SHA, descrição de cada tela, irmãs como referência e, só no `PRONTO`, `<gate> stamp ux --pr <pr> --sha <sha> --evidence "<…>"` (passos 2 a 5 do detalhe).
@@ -177,8 +181,7 @@ Régua: `.claude/skills/pipeline-maestro/roles/ux.md`; critério: `<crit>`, seç
 
 ## Recursos do Maestri
 
-**(a)** `maestri routine create "Fila Ready do board" …` (nunca `routines`; atualiza a `## Fila`, nunca despacha). **(b)** `maestri notify` só com a pilha pronta ou executor pedindo decisão, até 500 caracteres. **(c)** Roteiro de celular: `maestri portal info`, `resize "<portal>" 390 844`, `ua "<portal>" ios`; ao fim, `ua "<portal>" desktop` e o resize guardado.
-Leia `.claude/skills/pipeline-maestro/reference/armadilhas.md`, seção "Recursos do Maestri: itens (a), (b) e (c)", e siga os passos.
+Rotina da `## Fila` (a), `maestri notify` (b: só com a pilha pronta ou alguém pedindo decisão ao humano, até 500 caracteres) e roteiro de celular (c): leia `.claude/skills/pipeline-maestro/reference/armadilhas.md`, seção "Recursos do Maestri: itens (a), (b) e (c)", e siga os passos.
 
 ## Armadilhas
 

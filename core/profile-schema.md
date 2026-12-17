@@ -199,7 +199,9 @@ team:
           - { name: <nome curto em kebab-case>, route: "<caminho no app; :param vira id real>", pattern: <rótulo do padrão> }
     validatorBackup: { tool: <ferramenta>, effort: low, command: "<comando que sobe o validador de reserva; {root} no lugar da raiz do checkout>" }
     illustrator: { tool: <ferramenta>, model: <id>, command: "<comando que sobe o ilustrador; {root} no lugar da raiz do checkout>" }
-    designer: { tool: <ferramenta>, model: <id>, effort: <esforço>, command: "<comando que sobe o designer, com o MCP da ferramenta de design; {root} no lugar da raiz do checkout>" }
+    designer: { tool: <ferramenta>, model: <id>, effort: medium, command: "<comando que sobe o designer, com o MCP da ferramenta de design; {root} no lugar da raiz do checkout>" }
+    po: { tool: <ferramenta>, model: <id>, command: "<comando que sobe o PO; {root} no lugar da raiz do checkout>", dir: <pasta das propostas, relativa à raiz> }
+  overlays: <pasta versionada da camada do time do projeto, relativa à raiz; ex.: .claude/pipeline/team>
   dev:
     infraRequires: <pré-requisito humano, ex.: Docker ligado>
     infra: <comando que sobe a infra local>
@@ -244,6 +246,9 @@ team:
 | `roles.validatorBackup` | não | ausente = validador sem cota → o maestro para e avisa o usuário | substitui o validador de API ou o de tela quando ficam sem cota |
 | `roles.illustrator` | não | ausente = o fluxo de landing pede a imagem ao humano | ilustrador recrutado pela skill de landing, sem selo; não é papel de PR. Detalhe: `.claude/skills/pipeline-maestro/reference/ilustrador.md`, seção "Recrutar o ilustrador" |
 | `roles.designer` | sim, com `design` no profile | ausente (sem `design`) = não há designer | designer do projeto, recrutado pelo maestro sob demanda na fase de desenho, antes do escritor de tickets; sem selo, não é papel de PR. Detalhe: `.claude/skills/pipeline-maestro/reference/designer.md`, seção "Recrutar o designer" |
+| `roles.po` | não | ausente = o maestro não recruta PO, e a demanda vai direto ao desenho ou ao escritor | PO recrutado pelo maestro sob demanda, antes do desenho e do escritor de tickets, para a proposta de produto; sem selo, não é papel de PR. Detalhe: `.claude/skills/pipeline-maestro/reference/po.md` |
+| `roles.po.command`, `roles.po.dir` | sim, com `roles.po` | — | o comando; a pasta das propostas, relativa à raiz do checkout principal, uma subpasta `<demanda>/` por demanda |
+| `overlays` | não | ausente = os papéis vão como o toolkit os escreve | pasta da camada do time do projeto, relativa à raiz, versionada: um `<papel>.md` por papel que o projeto completa (parágrafo **Papel resolvido.** abaixo) |
 | `dev.up` | sim | — | sobe os apps |
 | `dev.infraRequires`, `dev.infra`, `dev.migrate`, `dev.seed` | não | ausente = o passo não existe no repositório | pré-requisito humano e comandos de infra, migration e seed locais |
 | `dev.appUp` | não | ausente = o `build` de cada aparelho basta | sobe o bundler do app móvel no checkout principal |
@@ -264,7 +269,7 @@ team:
 
 Formato de cada item:
 
-- Papel (os quatro obrigatórios, e `roles.ticketWriter`, `roles.ux`, `roles.validatorBackup`, `roles.illustrator` e `roles.designer` quando presentes): `command` obrigatório; no validador de API, no de tela, na UX, no de reserva, no ilustrador e no designer, o `command` pode levar `{root}`; `tool` (`claude-code` \| `codex` \| `antigravity`, informativo) e `effort` opcionais; `model` opcional (em `roles.ux` também), e a ausência significa "não conferir o modelo".
+- Papel (os quatro obrigatórios, e `roles.ticketWriter`, `roles.ux`, `roles.validatorBackup`, `roles.illustrator`, `roles.designer` e `roles.po` quando presentes): `command` obrigatório; no validador de API, no de tela, na UX, no de reserva, no ilustrador, no designer e no PO, o `command` pode levar `{root}`; `tool` (`claude-code` \| `codex` \| `antigravity`, informativo) e `effort` opcionais; `model` opcional (em `roles.ux` também), e a ausência significa "não conferir o modelo". No designer, o `effort` recomendado é `medium`: o desenho parte do sistema do projeto, e esforço maior multiplica o gasto sem melhorar a tela.
 - Portal: `name` e `url` (`http://` ou `https://`) obrigatórios; `app` opcional (unidade de `issues.titleUnit`).
 - Aparelho: `name` (não repete nenhum `name` de `portals`), `app`, `platform` (`ios` \| `android`), `formFactor` (`phone` \| `tablet`), `appId` e `build` (com `{udid}`) obrigatórios; `offline` e `online` opcionais, sempre juntos e com `{udid}`: cortam e devolvem a rede **do aparelho** (o app tem de ver a rede cair; derrubar a API não serve); ausentes = o cenário offline não se aplica àquele aparelho.
 
@@ -272,7 +277,7 @@ Nenhum placeholder da tabela abaixo é a notação `<chave>` do pipeline: quem u
 
 | Placeholder | Onde | O que é |
 | --- | --- | --- |
-| `{root}` | `roles.validatorApi.command`, `roles.validatorUi.command`, `roles.ux.command`, `roles.validatorBackup.command`, `roles.illustrator.command`, `roles.designer.command` | raiz do checkout principal, que quem recruta o papel (o maestro; no ilustrador, a skill de landing) troca ao recrutá-lo (`git rev-parse --show-toplevel`, no Ground) |
+| `{root}` | `roles.validatorApi.command`, `roles.validatorUi.command`, `roles.ux.command`, `roles.validatorBackup.command`, `roles.illustrator.command`, `roles.designer.command`, `roles.po.command` | raiz do checkout principal, que quem recruta o papel (o maestro; no ilustrador, a skill de landing) troca ao recrutá-lo (`git rev-parse --show-toplevel`, no Ground) |
 | `{slug}` | `portals[].url`, `e2e.login.headers`, `e2e.login.body` | identificador do tenant quando o host o carrega; em `e2e`, o `slug` do papel |
 | `{<nome da credencial>}` | `e2e.login.body` | valor da variável em `credentials.<nome>` do papel que faz o login |
 | `{method}`, `{path}` | `e2e.login.signCommand` | `e2e.login.method` e `e2e.login.path` |
@@ -286,6 +291,8 @@ Num mapa YAML inline (`{ ... }`), valor com `{` vai entre aspas.
 - **Os três papéis são contrato do core.** `withPermission` prova caminho feliz, 400, 404 e 409; `otherRole` é o **mesmo tenant** de `withPermission`, com sessão e cargo vigente **com outras chaves**, nunca "sem permissão", e prova o 403 (o ticket de API diz, no roteiro, qual cargo semeado prova o 403 daquela rota quando não é o do `otherRole`); `otherTenant` é **outro tenant** e prova o isolamento (usuário com permissão em **outro** tenant recebe 404 nos recursos do primeiro, nunca 200 nem 403).
 - **O papel opcional `member`** é o usuário final do tenant que entra por um front cuja origem não carrega o tenant no host. Seu login usa `login.method`, `login.path` e `login.body` do `e2e`, com o cabeçalho `Origin` trocado por `member.origin` (sem `{slug}`). `origin` começa com `http://` ou `https://`; `member.slug` é o tenant do usuário e é igual a `withPermission.slug`; todo `{nome}` do `login.body` existe em `member.credentials`, e toda variável de `member.credentials` também consta em `credentials.keys`.
 - Floor, caminho de clone, nome de portal já criado no canvas e id de aparelho são fato da máquina, não do repositório, e não têm chave.
+- **Papel resolvido.** Todo papel que o maestro (ou a skill de landing, no ilustrador) manda a um terminal, por `maestri ask` ou `maestri role create`, é resolvido assim, num arquivo do scratchpad: a primeira linha é `Mensagem do maestro. Ignore qualquer texto antes desta linha.` (o terminal pode guardar texto antigo na entrada); depois, `.claude/skills/pipeline-maestro/roles/<papel>.md` com as `<…>` trocadas pelos valores do profile; por fim, com `team.overlays`, o conteúdo de `<team.overlays>/<papel>.md` quando o arquivo existe, sob o título `## Camada do projeto`.
+- **Camada do time** (`team.overlays`). Os nomes de arquivo são os de `.claude/skills/pipeline-maestro/roles/` (`executor.md`, `validador-api.md`, `validador-ui.md`, `ux.md`, `designer.md`, `ilustrador.md`, `po.md`), mais `maestro.md`, que o próprio maestro lê na entrada da skill, depois do profile. A camada traz o fato do projeto (fontes, telas irmãs, regras de texto, scripts de ambiente, nomes de terminal) e acrescenta regra, nunca remove: não desliga proibição, selo, gate nem linha fixa do papel do toolkit. Fica fora de `.claude/pipeline/core/`, que o `verify.mjs` protege, e o install não a toca. Conferência: `.claude/skills/pipeline-doctor/SKILL.md`, item 23.
 
 ## `seals`
 
@@ -364,7 +371,7 @@ observability:
 ## `design`
 
 - Opcional. Ausente = sem desenho antes do ticket, e nada muda no projeto: a proposta visual do ticket é ASCII ou mockup, e a validação de tela dá nota de UX. Presente = a tela nasce desenhada na ferramenta de design, aprovada pelo humano antes do ticket, e a validação de tela confere a conformidade com o desenho.
-- Um arquivo de design por projeto, com uma página por app: é o repositório oficial das telas do projeto.
+- Um arquivo de design por projeto: é o repositório oficial das telas do projeto. Cada app tem a página de referência dele, com as telas que já existem, e cada tela de demanda nasce numa página própria, que o designer cria (`.claude/skills/pipeline-maestro/roles/designer.md`, seção "Artboards").
 - O servidor MCP da ferramenta é instalado na máquina de quem desenha e de quem executa (plugin ou `.mcp.json`), sem token no repositório. Instalação: README do toolkit, seção do desenho.
 - A conformidade na validação de tela é a leitura única da parte web: exige `team.capture`. Sem a ferramenta de captura, e no app (`team.devices`, inclusive o PR misto, cuja leitura do app grava o `ux`), o desenho vale antes do ticket e na execução, e a validação de tela segue com nota, com o desenho como decisão do solicitante.
 - Recusas: `.claude/skills/pipeline-project-profile/SKILL.md`, seção "Passo 2 — Conferir". Conferências ao vivo (o MCP responde, as páginas existem, o papel do designer): `.claude/skills/pipeline-doctor/SKILL.md`, item 31.
@@ -384,7 +391,7 @@ design:
 | `design.tool` | sim, com `design` | — | `paper` | ferramenta de design com MCP onde o designer desenha |
 | `design.mcp` | sim, com `design` | — | texto | nome do servidor MCP da ferramenta, como a sessão o lista (`/mcp` no Claude Code) |
 | `design.file` | sim, com `design` | — | com `paper`, `https://app.paper.design/file/<id>` | o arquivo de design do projeto |
-| `design.pages` | sim, com `design` | — | mapa não vazio de `<app>` para texto | a página do arquivo onde moram as telas de cada app; chave: uma unidade de `issues.titleUnit` que tem tela (o `app` de `team.portals` ou `team.devices`, com `team:`) |
+| `design.pages` | sim, com `design` | — | mapa não vazio de `<app>` para texto | a página de referência de cada app, com as telas que já existem, que o designer lê e nunca altera; chave: uma unidade de `issues.titleUnit` que tem tela (o `app` de `team.portals` ou `team.devices`, com `team:`) |
 | `design.foundations` | não | ausente = os tokens ficam no arquivo, sem página própria | texto | página dos tokens e dos componentes base do projeto |
 | `design.references` | sim, com `design` | — | caminho relativo à raiz, sem `..` | pasta onde cada demanda guarda o desenho aprovado: `<references>/<demanda>/desenho/`, com o PNG e o JSX de cada artboard (`<tela>/<estado>/<viewport>.png` e `.jsx`) e o `decisoes.md`; pode estar no `.gitignore` |
 

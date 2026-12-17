@@ -67,8 +67,8 @@ Só com `design:` no profile e o desenho aprovado da demanda; sem eles, vale "Pr
   Visual proposal approved by the requester on <YYYY-MM-DD>.
   ```
 
-- `Design page:` é a URL da página do app do ticket, da linha **Página:** dele no `decisoes.md` (ticket conjunto: uma URL por app, separadas por vírgula); a ferramenta não tem URL por artboard, e o estado se aponta pelo nome do artboard.
-- `Design artboards:` lista só os artboards que o ticket cobre, com o nome exato do `decisoes.md`. Cada um vira um par na validação de tela.
+- `Design page:` é a URL da página de cada tela do ticket, da linha **Página:** dela no `decisoes.md` (mais de uma tela: uma URL por tela, separadas por vírgula, na ordem de `Design artboards:`); a ferramenta não tem URL por artboard, e o estado se aponta pelo nome do artboard.
+- `Design artboards:` lista só os artboards que o ticket cobre, com o nome exato da seção `## Artboards` do `decisoes.md` (os de `## Variantes só no arquivo` não têm PNG e não entram). Cada um vira um par na validação de tela.
 - `Design references:` é a pasta do desenho aprovado, relativa à raiz do checkout principal: os PNG congelam o que o humano aprovou, os JSX gravados na aprovação dão a estrutura sem chamar o MCP, e o `decisoes.md` registra o que a tela pronta pode ter de diferente.
 - A data da aprovação é a da linha **Aprovação:** do `decisoes.md`.
 - O corpo aponta o desenho, nunca o copia: nada de JSX, classe utilitária ou PNG colado. Quem executa lê os arquivos da pasta.

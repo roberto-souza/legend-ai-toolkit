@@ -62,7 +62,9 @@ security:
 #   dev: { up: <comando que sobe os apps> }
 #   credentials: { file: .env, keys: [<VARIAVEL>] }
 #   capture: { command: "<ferramenta de captura com {scenarios}, {sha}, {out} e {root}>" } # opcional (.claude/pipeline/core/capture.md)
-#   # com design: (abaixo), roles ganha designer: { tool: …, model: …, command: … }
+#   # com design: (abaixo), roles ganha designer: { tool: …, model: …, effort: medium, command: … }
+#   # roles.po: { tool: …, model: …, command: …, dir: <pasta das propostas> } # opcional: proposta de produto antes do desenho
+#   overlays: .claude/pipeline/team # opcional: camada versionada do time, um <papel>.md por papel (schema, seção `team`)
 
 # Opcional: tipos de PR por caminho, para os selos de validação (.claude/pipeline/core/seals.md).
 # seals:
