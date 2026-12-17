@@ -14,7 +14,7 @@ Semver: quebra do contrato do profile sobe o major; skill, regra ou chave opcion
   - PNG e JSX só da variante padrão, exportados em lote no fim da tela; as outras ficam no arquivo, em `## Variantes só no arquivo` do `decisoes.md`;
   - estado novo nasce de clone, mudando só a diferença;
   - uma tela por sessão: o designer avisa `TELA PRONTA: <demanda> — <tela> — <pasta>` e para, e o maestro o reinicia e reenvia o papel com a tela seguinte; `DESENHO PRONTO` sai depois da última;
-  - uma página do Paper por tela da demanda (`<NN> <nome da tela>`), aberta por uma faixa; nunca mover nem apagar pranchas de páginas que já existem. `design.pages` passa a ser a página de referência de cada app, e o `decisoes.md` tem uma linha **Página:** por tela; o `Design page:` do ticket leva a URL de cada tela dele;
+  - uma página do Paper por tela da demanda (`<NN> <nome da tela>`), aberta por uma faixa; nunca mover nem apagar pranchas de páginas que já existem. `design.pages` passa a ser a página de referência de cada app, e o `decisoes.md` tem uma linha **Página:** por tela, acrescentada na aprovação dela, e a linha **Aprovação:** só depois da última tela; o `Design page:` do ticket passa a `<tela> — <URL>` por tela, e a linha opcional `Design variants (file only):` leva ao executor as variantes que ficaram só no arquivo, lidas pelo MCP, só leitura;
   - a conferência antes de mostrar: tela irmã lado a lado, nada redundante, nada de espaço morto, filtros que fazem sentido no contexto, alinhamento;
   - `effort: medium` recomendado no profile.
 - **Orquestração** (regras da prática, nas referências do maestro):

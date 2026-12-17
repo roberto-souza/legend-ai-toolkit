@@ -22,10 +22,11 @@ Notação: `<raiz>` é a raiz do checkout principal (`git rev-parse --show-tople
 ## Fase de proposta
 
 1. Dê à demanda um nome curto em kebab-case (`<demanda>`) e registre em `## Decisões` da nota, com a data.
-2. O humano conversa com o PO no terminal dele. O maestro não responde pelo humano. Pergunta do PO esperando o humano (`Enter to select` na tela) → `maestri notify` curto e uma linha no chat.
-3. `TRAVADO` do PO → `maestri notify` e a pergunta ao humano.
-4. Espere `PROPOSTA PRONTA: <pasta>proposta.md — telas para o designer: <lista>`. Confira que o arquivo existe e que cada parte tem **Como é hoje**, **Proposta**, **Fora** e **Dúvidas**; falta → devolva ao PO com o que falta.
-5. Dispense o PO: `maestri dismiss "<PO>"`. A proposta fica no arquivo.
-6. Siga, com a proposta como parte da demanda:
-   - com `design:` e lista de telas não vazia → `.claude/skills/pipeline-maestro/reference/designer.md`, seção "Fase de desenho", com as telas da lista;
+2. Recrute o PO (seção "Recrutar o PO"), se ele não está de pé, e mande a demanda.
+3. O humano conversa com o PO no terminal dele. O maestro não responde pelo humano. Pergunta do PO esperando o humano (`Enter to select` na tela) → `maestri notify` curto e uma linha no chat.
+4. `TRAVADO` do PO → `maestri notify` e a pergunta ao humano.
+5. Espere `PROPOSTA PRONTA: <pasta>proposta.md — telas para o designer: <lista>`. Confira que o arquivo existe e que cada parte tem **Como é hoje**, **Proposta**, **Fora** e **Dúvidas**; falta → devolva ao PO com o que falta.
+6. Dispense o PO: `maestri dismiss "<PO>"`. A proposta fica no arquivo.
+7. Siga, com a proposta como parte da demanda:
+   - com `design:` e lista de telas não vazia → `.claude/skills/pipeline-maestro/reference/designer.md`, seção "Fase de desenho", com o mesmo `<demanda>`, as telas da lista e a proposta;
    - senão → "Escritor de tickets sob demanda" (`.claude/skills/pipeline-maestro/SKILL.md`), com `/pipeline-ticket <demanda>. Proposta aprovada: <pasta>proposta.md`.

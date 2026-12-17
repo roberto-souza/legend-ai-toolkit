@@ -61,14 +61,14 @@ Só com `design:` no profile e o desenho aprovado da demanda; sem eles, vale "Pr
 - No `### Expected behavior`, no lugar do ASCII e do link do mockup, quatro linhas literais, nesta ordem e em inglês em qualquer idioma do ticket: o executor e o maestro as procuram por grep.
 
   ```text
-  Design page: <design.file>/<id da página>
+  Design page: <tela> — <design.file>/<id da página>, <tela> — <design.file>/<id da página>
   Design artboards: <tela>/<estado>/<viewport>, <tela>/<estado>/<viewport>
   Design references: <design.references>/<demanda>/desenho/
   Visual proposal approved by the requester on <YYYY-MM-DD>.
   ```
 
-- `Design page:` é a URL da página de cada tela do ticket, da linha **Página:** dela no `decisoes.md` (mais de uma tela: uma URL por tela, separadas por vírgula, na ordem de `Design artboards:`); a ferramenta não tem URL por artboard, e o estado se aponta pelo nome do artboard.
-- `Design artboards:` lista só os artboards que o ticket cobre, com o nome exato da seção `## Artboards` do `decisoes.md` (os de `## Variantes só no arquivo` não têm PNG e não entram). Cada um vira um par na validação de tela.
+- `Design page:` é, para cada tela do ticket, `<tela> — <URL>`, a URL da linha **Página:** dela no `decisoes.md`, separadas por vírgula; a ferramenta não tem URL por artboard, e o estado se aponta pelo nome do artboard.
+- `Design artboards:` lista só os artboards que o ticket cobre, com o nome exato da seção `## Artboards` do `decisoes.md` (os de `## Variantes só no arquivo` não têm PNG e não entram). Tela do ticket com variantes em `## Variantes só no arquivo` → uma linha a mais, logo depois de `Design artboards:`: `Design variants (file only): <tela>/<estado>/<viewport>, …`, com os nomes exatos; não viram par na validação de tela. Cada um vira um par na validação de tela.
 - `Design references:` é a pasta do desenho aprovado, relativa à raiz do checkout principal: os PNG congelam o que o humano aprovou, os JSX gravados na aprovação dão a estrutura sem chamar o MCP, e o `decisoes.md` registra o que a tela pronta pode ter de diferente.
 - A data da aprovação é a da linha **Aprovação:** do `decisoes.md`.
 - O corpo aponta o desenho, nunca o copia: nada de JSX, classe utilitária ou PNG colado. Quem executa lê os arquivos da pasta.

@@ -113,7 +113,8 @@ Os itens 3–6 e as linhas marcadas `(Passo 2)` dos itens 23, 24, 27, 30 e 31 ro
 23. **Time (`team`).** Sem `team:` no profile → `OK`, com a nota "repositório sem orquestração de time". Com `team:`, cada
     falta é `FALHA` (e o `AVISO` do ilustrador) com a chave ou o arquivo, nunca o valor:
     - (Passo 2) as recusas de `team`, `team.e2e` (inclusive `login.signCommand` sem `{bodyFile}`), `team.devices` e
-      `team.roles.ux.siblings`, inclusive `team.roles.illustrator` sem `command`, `knowledge.verification` ausente,
+      `team.roles.ux.siblings`, inclusive `team.roles.illustrator` sem `command`, `team.roles.po` sem `command` ou `dir`,
+      `team.overlays` absoluto, com `..` ou dentro de `.claude/pipeline/core/`, `knowledge.verification` ausente,
       `team.roles.validator` presente ("chave renomeada para validatorApi (profileVersion 2)") e `team.credentials.*`
       com cara de segredo;
     - `knowledge.verification` ausente, ou com o arquivo ausente → `FALHA` "a orquestração do time exige

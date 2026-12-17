@@ -93,7 +93,7 @@ Demanda nova, sem ticket: o maestro não escreve ticket, recruta o escritor e sa
 
 1. `REPROVADO` volta ao executor **pelo maestro**, na mesma branch, com o passo que falhou, a evidência e, em achado de tela, `volta <k> da tela <rota>`; vale para o PR de qualquer posição da pilha; logo depois, arme o sentinela (passo **Monitor.**).
 2. O executor corrige no mesmo PR, com revisão delta e selo `review` novo (`.claude/skills/pipeline-execute-ticket/SKILL.md`, seção "Fase 5 — Gate de revisão, antes de existir PR").
-3. Só a partir do `PILHA PRONTA` que lista o PR corrigido, refaça os passos 1 e 2 de "PR aberto pelo executor" (SHA novo, depois do `git pull --ff-only`) e rode `<team.dev.migrate>` de novo (passo 3 de "PR aberto pelo executor"), mesmo com o ambiente já de pé: a correção pode trazer migration. Depois, faça a revalidação parcial: leia `.claude/skills/pipeline-maestro/reference/despacho.md`, seção "Revalidação parcial", e siga os passos.
+3. Só a partir do `PILHA PRONTA` que lista o PR corrigido, refaça os passos 1 e 2 de "PR aberto pelo executor" (SHA novo, depois do fetch e do switch) e rode `<team.dev.migrate>` de novo (passo 3 de "PR aberto pelo executor"), mesmo com o ambiente já de pé: a correção pode trazer migration. Depois, faça a revalidação parcial: leia `.claude/skills/pipeline-maestro/reference/despacho.md`, seção "Revalidação parcial", e siga os passos.
 4. Achado de passo pontual de tela cuja captura contradiz o comportamento → parágrafo **Artefato do portal.** de "Validação de tela" antes de voltar ao executor.
 5. `AMBIENTE FORA` não é achado: suba o ambiente (passo 3 de "PR aberto pelo executor") e redespache o roteiro.
 

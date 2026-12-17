@@ -67,7 +67,7 @@ O plano grátis da ferramenta tem cota semanal de chamadas de MCP, cada chamada 
 # Desenho: <demanda>
 
 - **Página:** <app> — <tela> — <design.file>/<id da página>
-- **Aprovação:** <AAAA-MM-DD>, "<palavras do humano que aprovaram>"
+- **Aprovação:** <AAAA-MM-DD>, "<palavras do humano que aprovaram a última tela>"
 
 ## Artboards
 
@@ -86,7 +86,7 @@ O plano grátis da ferramenta tem cota semanal de chamadas de MCP, cada chamada 
 - <componente que o desenho pede e o projeto ainda não tem>, ou "nenhum"
 ```
 
-Uma linha **Página:** por tela da demanda. `## Artboards` lista só os artboards da variante padrão, os que têm PNG e JSX; as outras variantes aprovadas vão para `## Variantes só no arquivo`. Cada decisão do humano entra com data, inclusive as que tiram algo da tela. A validação de tela usa este arquivo: diferença entre a tela pronta e o desenho só passa como decisão quando está escrita aqui ou no `## Decisions` do PR.
+Uma linha **Página:** por tela da demanda, acrescentada quando a tela é aprovada. A linha **Aprovação:** só entra depois da última tela aprovada, com a data dela: antes disso, o desenho da demanda não está aprovado. `## Artboards` lista só os artboards da variante padrão, os que têm PNG e JSX; as outras variantes aprovadas vão para `## Variantes só no arquivo`. Cada decisão do humano entra com data, inclusive as que tiram algo da tela. A validação de tela usa este arquivo: diferença entre a tela pronta e o desenho só passa como decisão quando está escrita aqui ou no `## Decisions` do PR.
 
 ## Mudança de desenho
 

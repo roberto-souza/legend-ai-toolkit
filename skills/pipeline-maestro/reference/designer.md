@@ -18,13 +18,13 @@ Notação: `<raiz>` é a raiz do checkout principal (`git rev-parse --show-tople
 Antes do escritor de tickets (`.claude/skills/pipeline-maestro/SKILL.md`, seção "Escritor de tickets sob demanda").
 
 1. Vale para demanda com tela nova, fluxo novo ou mudança de layout. Correção pequena de tela (texto, um elemento, comportamento sem mudar o layout) vai direto ao escritor, com a proposta visual de hoje.
-2. Dê à demanda um nome curto em kebab-case (`<demanda>`) e registre em `## Decisões` da nota, com a data.
+2. Dê à demanda um nome curto em kebab-case (`<demanda>`) e registre em `## Decisões` da nota, com a data; com PO, reuse o `<demanda>` dele.
 3. Liste as telas da demanda, na ordem (com PO, a lista do `PROPOSTA PRONTA`), e registre-as na nota. Recrute o designer ("Recrutar o designer"), se ele não está de pé, e mande a primeira tela: `maestri ask "<DESIGNER>" "Demanda <demanda>: <texto da demanda>. Tela desta sessão: <tela>. Apps: <apps que ela toca>. Páginas de referência: <design.pages de cada app>."`.
-4. **Uma tela por sessão.** A cada `TELA PRONTA: <demanda> — <tela> — <pasta>`, registre na nota, reinicie o designer (`maestri recruit … --replace "<DESIGNER>"`, como no executor, ou `/new` no terminal quando a ferramenta o tem), mande o papel de novo (passo 5 de "Recrutar o designer") e a tela seguinte, com a mesma mensagem do passo 3. O contexto de uma tela não vai para a outra.
+4. **Uma tela por sessão.** A cada `TELA PRONTA: <demanda> — <tela> — <pasta>`, registre na nota e reinicie o designer: `maestri recruit "<DESIGNER>" --command "<team.roles.designer.command>" --dir <raiz> --replace "<DESIGNER>"` (recusa de `--command`/`--dir` ou diretório errado → dispense e recrute sem `--replace`, `.claude/skills/pipeline-maestro/reference/armadilhas.md`, seção "Terminais e papéis"); repita os passos 3 a 5 de "Recrutar o designer" e mande a tela seguinte, com a mesma mensagem do passo 3. O contexto de uma tela não vai para a outra.
 5. O humano conversa com o designer no terminal dele e aprova no arquivo de design, tela a tela. O maestro não aprova, não opina sobre gosto e não responde pelo humano.
 6. `TRAVADO` do designer → `maestri notify` e a pergunta ao humano; MCP que não responde quase sempre é a ferramenta fechada ou outro arquivo aberto.
 7. Espere, depois da última tela, a mensagem `DESENHO PRONTO: <demanda> — <q> artboards — <pasta>`. Confira: `<pasta>decisoes.md` existe, com a linha **Aprovação:**, uma linha **Página:** por tela da demanda e o app de cada artboard em `## Artboards`, e `find <pasta> -name '*.png' | wc -l` e `find <pasta> -name '*.jsx' | wc -l` são `<q>`, igual ao número de artboards em `## Artboards`. Falta → devolva ao designer com o que falta.
-8. Siga "Escritor de tickets sob demanda" com `/pipeline-ticket <demanda>. Desenho aprovado: <pasta>decisoes.md`. Sem `team.roles.ticketWriter`, diga ao humano para rodar `/pipeline-ticket` com esse caminho.
+8. Siga "Escritor de tickets sob demanda" com `/pipeline-ticket <demanda>. Desenho aprovado: <pasta>decisoes.md`, mais `Proposta aprovada: <pasta do PO>proposta.md` quando o PO passou. Sem `team.roles.ticketWriter`, diga ao humano para rodar `/pipeline-ticket` com esse caminho.
 9. Dispense o designer só quando o humano disser: ele volta na mudança de desenho.
 
 ## Mudança de desenho

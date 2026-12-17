@@ -38,7 +38,7 @@ Passos do passo 3 de `.claude/skills/pipeline-maestro/SKILL.md`, seção "PR val
 2. Antes do `maestri notify`, deixe o checkout principal no topo: `git fetch origin` e `git switch --detach origin/<branch do topo>`, com o ambiente de dev no ar.
 3. O notify diz que o ambiente está no topo, para o humano conferir à mão o que a captura não prova (hover, sensação de uso, animação).
 4. Até o notify, silêncio: nenhum aviso por PR nem por etapa (seção "Sem notify por PR").
-5. Correção que o humano pede nessa conferência vai ao executor reiniciado (`.claude/skills/pipeline-maestro/SKILL.md`, seção "Fila e despacho", passo 5), na branch do PR que introduziu o defeito, nunca no topo. Depois do `PILHA PRONTA`, faça a revalidação parcial (seção "Revalidação parcial") só das telas que a correção mudou, e volte ao passo 2.
+5. Correção que o humano pede nessa conferência vai ao executor reiniciado (`.claude/skills/pipeline-maestro/SKILL.md`, seção "Fila e despacho", passo 5), na branch do PR que introduziu o defeito, nunca no topo. Depois do `PILHA PRONTA`, faça a revalidação parcial (seção "Revalidação parcial") de cada PR da pilha cujo SHA mudou, e volte ao passo 2.
 
 ## Por que conferir a release
 
@@ -78,7 +78,7 @@ Passos dos passos (os números são os de `.claude/skills/pipeline-maestro/SKILL
    `maestri recruit "[TICKET] <team.roles.ticketWriter.tool>" --command "<team.roles.ticketWriter.command>" --dir <raiz do checkout principal>`.
    Com `<team.roles.ticketWriter.model>` declarado, rode `maestri check "[TICKET] <team.roles.ticketWriter.tool>"` e confira
    no cabeçalho do terminal que o modelo é esse, como no passo **Conferir o executor.** de `.claude/skills/pipeline-maestro/SKILL.md`, seção "Setup do time"; não é → dispense e recrute de novo.
-3. Antes de mandar, aponte ao humano as decisões que a demanda deixa em aberto, numa pergunta só, com a opção recomendada primeiro. Mande a demanda completa, com as respostas, os caminhos das capturas que o humano deu e o recorte sugerido: `maestri ask "[TICKET] <team.roles.ticketWriter.tool>" "/pipeline-ticket <demanda>"`.
+3. Sem PO (a proposta aprovada já decidiu), antes de mandar, aponte ao humano as decisões que a demanda deixa em aberto, numa pergunta só, com a opção recomendada primeiro. Mande a demanda completa, com as respostas (com PO, o caminho da proposta aprovada), os caminhos das capturas que o humano deu e o recorte sugerido: `maestri ask "[TICKET] <team.roles.ticketWriter.tool>" "/pipeline-ticket <demanda>"`.
 4. **O humano responde as perguntas direto nesse terminal.** O maestro acompanha com `maestri check` e não responde por ele. Pergunta esperando o humano (`Enter to select` na tela) → `maestri notify` curto (até 500 caracteres) e uma linha no chat.
 5. Com os tickets criados, mova para `Ready` no board **só o que o humano autorizou** (`.claude/skills/pipeline-github-tickets/SKILL.md`, seção "Mover o card"); o resto fica em `Backlog`.
 6. Dispense o terminal: `maestri dismiss "[TICKET] <team.roles.ticketWriter.tool>"`. O escritor não fica parado no canvas.
