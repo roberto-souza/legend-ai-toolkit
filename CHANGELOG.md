@@ -2,6 +2,36 @@
 
 Semver: quebra do contrato do profile sobe o major; skill, regra ou chave opcional nova sobe o minor; correção sobe o patch. Cada versão diz o que o projeto precisa fazer ao atualizar.
 
+## 0.10.0 — 2026-12-17
+
+**Time versionado: camada do projeto por papel, PO opcional, economia do designer e regras de orquestração aprendidas na prática.** Parte do jeito como o time trabalhava ficava só na máquina de quem orquestra: papéis resolvidos fora do git e uma nota do Maestri com as regras aprendidas. O que vale para qualquer projeto entrou no toolkit; o fato de cada projeto ganhou lugar versionado no próprio repositório.
+
+- **Camada do time** (`team.overlays`, opcional; `core/profile-schema.md`, seção "`team`", parágrafos **Papel resolvido.** e **Camada do time**): pasta versionada do projeto, por exemplo `.claude/pipeline/team/`, com um `<papel>.md` por papel do toolkit (`executor`, `validador-api`, `validador-ui`, `ux`, `designer`, `ilustrador`, `po`) e o `maestro.md`. Todo papel vai ao terminal resolvido num arquivo do scratchpad: a linha `Mensagem do maestro. Ignore qualquer texto antes desta linha.`, o papel do toolkit com as `<…>` trocadas e, quando existe, a camada do projeto sob `## Camada do projeto`. O maestro lê o `maestro.md` na entrada da skill. A camada acrescenta regra, nunca remove. O `pipeline-project-profile` recusa caminho absoluto, com `..` ou dentro de `.claude/pipeline/core/`; o doctor (item 23) confere que a pasta existe, que cada arquivo tem o nome de um papel ou é `maestro.md` e avisa arquivo fora do git ou de papel não declarado.
+- **PO** (`team.roles.po`, opcional, com `command` e `dir`; `roles/po.md`, `reference/po.md`; `SKILL.md`, seção "Proposta de produto"): demanda com regra de negócio nova ou várias partes passa pelo PO antes do desenho e do escritor de tickets. Ele lê o código de cada parte, escreve `<team.roles.po.dir>/<demanda>/proposta.md` (como é hoje, proposta com exemplo concreto, fora, dúvidas), tira as dúvidas com o humano no terminal dele, recomendação primeiro, e avisa `PROPOSTA PRONTA: <pasta>proposta.md — telas para o designer: <lista>`. O maestro segue para o desenho, com as telas da lista, ou para o escritor, com a proposta.
+- **Designer** (`roles/designer.md`, `reference/designer.md`). Uma demanda gastou 71 milhões de tokens e 606 PNGs, com quatro variantes por estado. Agora:
+  - só os estados que mudam conteúdo ou layout; nunca hover, pressionado, foco, carregando nem salvando;
+  - todo estado na variante padrão, a base do projeto (desktop claro; celular claro no front de uso no celular); as outras variantes só na tela principal de cada fluxo, ou quando a demanda pede;
+  - PNG e JSX só da variante padrão, exportados em lote no fim da tela; as outras ficam no arquivo, em `## Variantes só no arquivo` do `decisoes.md`;
+  - estado novo nasce de clone, mudando só a diferença;
+  - uma tela por sessão: o designer avisa `TELA PRONTA: <demanda> — <tela> — <pasta>` e para, e o maestro o reinicia e reenvia o papel com a tela seguinte; `DESENHO PRONTO` sai depois da última;
+  - uma página do Paper por tela da demanda (`<NN> <nome da tela>`), aberta por uma faixa; nunca mover nem apagar pranchas de páginas que já existem. `design.pages` passa a ser a página de referência de cada app, e o `decisoes.md` tem uma linha **Página:** por tela, acrescentada na aprovação dela, e a linha **Aprovação:** só depois da última tela; o `Design page:` do ticket passa a `<tela> — <URL>` por tela, e a linha opcional `Design variants (file only):` leva ao executor as variantes que ficaram só no arquivo, lidas pelo MCP, só leitura;
+  - a conferência antes de mostrar: tela irmã lado a lado, nada redundante, nada de espaço morto, filtros que fazem sentido no contexto, alinhamento;
+  - `effort: medium` recomendado no profile.
+- **Orquestração** (regras da prática, nas referências do maestro):
+  - `reference/despacho.md`: seção "Conferência do humano pelo topo" (com a pilha validada, o checkout fica no topo, que contém todas as branches, para o humano conferir à mão o que a captura não prova; silêncio até lá; correção na branch do PR certo e revalidação só do que mudou); branch reescrita se troca por `git switch --detach origin/<branch>`; antes do escritor, as decisões em aberto numa pergunta só, recomendação primeiro, e a demanda completa com capturas e recorte; pergunta esperando o humano vira `maestri notify` curto;
+  - `reference/armadilhas.md`: terminal com texto antigo na entrada, validador que perde a sessão da própria ferramenta, `maestri ask` que bloqueia (mensagem em arquivo do scratchpad, `ask` em segundo plano com log) e `caffeinate -ims` no macOS enquanto houver fila;
+  - `reference/setup.md`: floor reaproveitado começa com o clone na base atualizada;
+  - `reference/e2e.md`: dado determinístico criado pelo roteiro e esperado conferido contra o status real da rota (erro do roteiro não reprova o PR); `roles/validador-api.md`: as linhas de cada passo também na resposta, para quando a nota recusa a escrita;
+  - `reference/validacao-ux.md`: `[BLOQUEIA]` sobre comportamento anterior à pilha é descartado, com o motivo.
+- Spec nova: `tests/team.test.mjs` (PO opt-in e a linha `PROPOSTA PRONTA` igual nos dois lados, chaves no contrato, recusas e doctor, nomes da camada iguais aos papéis, primeira linha do papel resolvido, regras de economia do designer e a linha `TELA PRONTA`).
+- Para caber no teto do `SKILL.md` do maestro, o resumo do fluxo com `team.capture` e os detalhes dos itens (a) e (c) de "Recursos do Maestri" ficaram só nas referências que a skill já aponta, sem mudança de comportamento.
+
+**Ao atualizar:** nada muda sem as chaves novas, exceto o designer (variantes, estados e uma tela por sessão, que valem com `design:`). Para levar a camada do projeto ao git:
+1. crie a pasta (por exemplo `.claude/pipeline/team/`) com um `<papel>.md` por papel que o projeto completa e, se precisar, o `maestro.md`, só com o fato do projeto, sem repetir o papel do toolkit;
+2. declare `team.overlays: <pasta>` no profile e, com PO, `team.roles.po` (`command`, `dir`); com designer, considere `effort: medium`;
+3. as páginas do Paper de demandas novas nascem uma por tela; as que já existem não mudam;
+4. rode o `/pipeline-doctor` até ficar verde.
+
 ## 0.9.0 — 2026-11-29
 
 **Desenho antes do ticket, no Paper, e validação de tela por conformidade com o desenho (opt-in, `design:`).** A proposta visual nascia no meio da escrita do ticket (ASCII ou mockup), e a validação de tela dava nota de UX a cada PR: rodadas que discutiam gosto depois do código pronto e conferência contra o mockup feita à mão. Agora a tela é desenhada e aprovada antes do ticket, e o PR só confere que a tela pronta é o desenho.

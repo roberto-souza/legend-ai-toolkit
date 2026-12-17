@@ -47,3 +47,8 @@ Os motivos das recusas e da trava do `pipeline-project-profile`; as ações est�
 - `design.file` com `paper` precisa da URL do arquivo: é dela que sai o id que o doctor e o designer passam ao MCP, e é ela que o ticket completa com a página.
 - `design.references` é relativo, sem `..`: o profile é versionado, e caminho absoluto morre na máquina seguinte (a mesma razão de `landing.handoff`).
 - `team.roles.designer` é obrigatória com `design:` e `team:`: com o time, quem desenha é o designer, e o maestro não tem a quem pedir a fase de desenho sem ele. Sem `team:`, quem desenha é a própria sessão do `/pipeline-ticket`, pelo mesmo papel.
+
+## Camada do time
+
+- `team.overlays` dentro de `.claude/pipeline/core/` seria apagado ou acusado de deriva pelo `verify.mjs` na próxima atualização: a camada é do projeto, e o core é do toolkit.
+- Caminho absoluto ou com `..` aponta para fora do repositório, e a camada deixa de ser versionada com o projeto.

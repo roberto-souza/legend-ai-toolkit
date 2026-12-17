@@ -7,7 +7,7 @@ Recrutamento, modelo de pedido e armadilhas do papel `.claude/skills/pipeline-ma
 1. Crie a pasta de partida: `mkdir -p <raiz>/<landing.handoff>/ilustracoes`, com `<raiz>` igual à raiz do checkout principal (`git rev-parse --show-toplevel`, no Ground).
 2. Recrute **sem `--role`**, na pasta do handoff: `maestri recruit "[ILUSTRADOR] <team.roles.illustrator.tool>" --command "<team.roles.illustrator.command>" --dir <raiz>/<landing.handoff>/ilustracoes`, com `{root}` trocado por `<raiz>`.
 3. O "trust this folder" se responde como nos validadores: `maestri ask "[ILUSTRADOR] <team.roles.illustrator.tool>" --raw "\n"`.
-4. Mande o papel `.claude/skills/pipeline-maestro/roles/ilustrador.md`: `maestri ask "[ILUSTRADOR] <team.roles.illustrator.tool>" "<conteúdo do papel>"`; só depois, o primeiro pedido.
+4. Mande o papel `.claude/skills/pipeline-maestro/roles/ilustrador.md` resolvido (`.claude/pipeline/core/profile-schema.md`, seção "`team`", parágrafo **Papel resolvido.**): `maestri ask "[ILUSTRADOR] <team.roles.illustrator.tool>" "<conteúdo do papel>"`; só depois, o primeiro pedido.
 5. Sem `team.roles.illustrator` (ou sem `team:`): não há ilustrador; a skill de landing pede a imagem ao humano.
 
 ## Modelo de pedido

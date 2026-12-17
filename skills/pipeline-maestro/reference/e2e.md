@@ -18,6 +18,10 @@ Sem `-v`/`--trace` e com `-sS -o …login.out -w '%{http_code}'`, o corpo e o co
 
 O sufixo `e2e-<pr>-<epoch>`, com o epoch literal que o maestro escreve a cada rodada, impede que a segunda rodada, depois de uma correção, bata no 409 da primeira.
 
+## Dado determinístico
+
+- O roteiro cria o próprio dado, com o sufixo da rodada, e calcula o esperado a partir dele: data de nascimento de hoje há 36 anos prova "idade 36" em qualquer dia; dado do seed que muda com o tempo não prova nada.
+
 ## Usuários do seed
 
 Os usuários de `team.e2e.users` existem depois de `<team.dev.seed>`, quando declarado. Um 401 no login de `otherRole`, `member` ou `otherTenant` no primeiro roteiro é dado ausente, não defeito.
@@ -29,5 +33,6 @@ Os usuários de `team.e2e.users` existem depois de `<team.dev.seed>`, quando dec
 - **Cabeçalho ausente ou tenant errado.** `<team.e2e.login.headers>` resolvido errado produz o mesmo 401 de credencial errada. O maestro confere os cabeçalhos antes de reprovar.
 - **Jar reaproveitado depois de migrate ou seed.** Sessões recriadas fazem um passo autenticado voltar 401; o roteiro começa sem jar e faz login novo, como em `.claude/skills/pipeline-maestro/reference/e2e.md`, seção "Login assinado".
 - **403 que não prova a permissão da rota.** `otherRole` precisa de cargo vigente com outras chaves, sem a da rota; sem cargo pode receber 403 de outra guarda, com a chave pode receber 2xx após mudança no seed. O passo 7 confere mensagem, e o maestro usa o cargo nomeado no ticket.
+- **Esperado errado no roteiro.** O maestro escreveu um status ou um corpo que a rota nunca devolveu (o login responde 204, não 200). Antes de escrever o esperado, confira o status real no PR (`## Test plan`, testes da rota) ou no module map. Erro do roteiro não reprova o PR: corrija o passo e redespache.
 - **Login 429 por tentativas seguidas.** Parece credencial errada, mas é limite de taxa após executor e validador repetirem login. O maestro espera a janela e não reprova o PR por isso.
 - **500 com branch e migration certas.** Detalhe: parágrafo **Extensão nova do Postgres ausente no volume existente.** de `.claude/skills/pipeline-maestro/reference/armadilhas.md`, seção "Ambiente de dev".

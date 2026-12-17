@@ -113,7 +113,8 @@ Os itens 3–6 e as linhas marcadas `(Passo 2)` dos itens 23, 24, 27, 30 e 31 ro
 23. **Time (`team`).** Sem `team:` no profile → `OK`, com a nota "repositório sem orquestração de time". Com `team:`, cada
     falta é `FALHA` (e o `AVISO` do ilustrador) com a chave ou o arquivo, nunca o valor:
     - (Passo 2) as recusas de `team`, `team.e2e` (inclusive `login.signCommand` sem `{bodyFile}`), `team.devices` e
-      `team.roles.ux.siblings`, inclusive `team.roles.illustrator` sem `command`, `knowledge.verification` ausente,
+      `team.roles.ux.siblings`, inclusive `team.roles.illustrator` sem `command`, `team.roles.po` sem `command` ou `dir`,
+      `team.overlays` absoluto, com `..` ou dentro de `.claude/pipeline/core/`, `knowledge.verification` ausente,
       `team.roles.validator` presente ("chave renomeada para validatorApi (profileVersion 2)") e `team.credentials.*`
       com cara de segredo;
     - `knowledge.verification` ausente, ou com o arquivo ausente → `FALHA` "a orquestração do time exige
@@ -142,6 +143,13 @@ Os itens 3–6 e as linhas marcadas `(Passo 2)` dos itens 23, 24, 27, 30 e 31 ro
     - `team.roles.illustrator` declarado sem `landing:` no profile → `AVISO` "ilustrador sem módulo de landing; ninguém o
       recruta".
     - `team.roles.designer` declarado sem `design:` no profile → `AVISO` "designer sem `design:`; ninguém o recruta".
+    - com `team.overlays`: a pasta existe → senão `FALHA` "pasta da camada do time ausente: <caminho>"; cada `*.md`
+      dela tem o nome de um papel de `.claude/skills/pipeline-maestro/roles/` ou é `maestro.md` → senão `FALHA` "arquivo
+      da camada sem papel no toolkit: <arquivo>"; cada arquivo está no git (`git ls-files --error-unmatch <arquivo>`) →
+      senão `AVISO` "camada do time fora do git: <arquivo>"; arquivo de papel que o profile não declara (`po.md` sem
+      `team.roles.po`, `designer.md` sem `team.roles.designer`, `ilustrador.md` sem `team.roles.illustrator`, `ux.md` sem
+      `team.roles.ux`) → `AVISO` "camada de papel não declarado: <arquivo>";
+    - nota `OK`: sem `team.overlays` "papéis sem camada do projeto"; sem `team.roles.po` "sem PO no Maestri".
 24. **Selos (`seals`).** `FALHA` com a ação se faltar: `.claude/pipeline/core/seals.md` e `pipeline-gate.mjs`; em
     `.claude/settings.json`, `hooks.PreToolUse` com `Bash` e com `Write|Edit|MultiEdit|NotebookEdit` chamando
     `pipeline-gate.mjs hook`, e `hooks.UserPromptSubmit` chamando `authorize`; `node -e "import('yaml')"` resolvendo;
