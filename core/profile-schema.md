@@ -205,6 +205,7 @@ team:
   dev:
     infraRequires: <pré-requisito humano, ex.: Docker ligado>
     infra: <comando que sobe a infra local>
+    install: <comando que instala as dependências num worktree novo, sem rede pesada>
     migrate: <comando>
     seed: <comando>
     up: <comando que sobe os apps>
@@ -221,7 +222,10 @@ team:
     createdBy: <comando que cria a credencial>
   e2e:
     baseUrl: <URL da API em dev, http:// ou https://>
-    cookie: <nome do cookie de sessão que o login devolve>
+    auth: cookie | tokens   # default: cookie
+    cookie: <nome do cookie de sessão que o login devolve>   # só com auth: cookie
+    tokens:   # só com auth: tokens
+      <campo do JSON de resposta do login>: "<Nome-do-Cabeçalho>: <modelo com {value}>"
     login:
       method: <POST>
       path: <rota do login>
@@ -252,6 +256,7 @@ team:
 | `dev.up` | sim | — | sobe os apps |
 | `dev.infraRequires`, `dev.infra`, `dev.migrate`, `dev.seed` | não | ausente = o passo não existe no repositório | pré-requisito humano e comandos de infra, migration e seed locais |
 | `dev.appUp` | não | ausente = o `build` de cada aparelho basta | sobe o bundler do app móvel no checkout principal |
+| `dev.install` | não | ausente = o clone já tem as dependências | instala as dependências num worktree recém-criado, sem trabalho pesado de rede (ex.: instalação offline com lockfile congelado); usado no floor polyrepo fora do git (`.claude/skills/pipeline-maestro/reference/setup.md`, seção "Floor polyrepo fora do git") |
 | `portals` | sim, não vazio | — | portais que o validador de tela abre |
 | `devices` | não | ausente = o maestro não valida PR de app | portais de aparelho do PR de app, criados pelo validador de tela |
 | `capture` | não | ausente = o executor escreve o script de captura no scratchpad a cada pedido, a varredura tem as quatro variantes e o validador de tela e a UX leem as capturas | ferramenta de captura do projeto, versionada no repositório dele. Com ela, o executor escreve só o arquivo de cenários, medida em `FALHA` reprova sem leitura visual, a varredura segue o diff, a UX faz a leitura única e grava `screen` e `ux`, e a validação anda PR a PR. Exige `roles.ux`. Contrato: `.claude/pipeline/core/capture.md` |
@@ -260,7 +265,10 @@ team:
 | `credentials.keys` | sim | — | nomes de variável dentro de `file` (`^[A-Z][A-Z0-9_]*$`) |
 | `credentials.createdBy` | não | — | comando que cria a credencial no ambiente local |
 | `e2e` | não | ausente = o maestro não valida PR de API por E2E | roteiro E2E dos PRs de API |
-| `e2e.baseUrl`, `e2e.cookie`, `e2e.login.method` | sim, com `e2e` | — | URL da API em dev (`http://` ou `https://`), nome do cookie de sessão e método do login |
+| `e2e.baseUrl`, `e2e.login.method` | sim, com `e2e` | — | URL da API em dev (`http://` ou `https://`) e método do login |
+| `e2e.auth` | não | `cookie` | como o login devolve a sessão: `cookie` (cookie de sessão) \| `tokens` (campos do JSON de resposta, reenviados como cabeçalhos) |
+| `e2e.cookie` | sim, com `auth: cookie` | — | nome do cookie de sessão que o login devolve; com `auth: tokens`, recusada |
+| `e2e.tokens` | sim, com `auth: tokens` | — | mapa `<campo do JSON de resposta do login>: "<Nome-do-Cabeçalho>: <modelo>"`, ao menos uma entrada, cada modelo com `{value}`; com `auth: cookie`, recusada |
 | `e2e.login.path`, `e2e.login.body` | sim, com `e2e` | — | rota do login e corpo dele, com `{nome}` resolvido por `credentials` |
 | `e2e.users.withPermission`, `otherRole`, `otherTenant` | sim, com `e2e` | — | os três papéis do E2E, cada um com `slug` e `credentials` (mapa `nome → NOME_DE_VARIAVEL`, lido de `credentials.file`; toda variável citada ali também consta em `credentials.keys`) |
 | `e2e.users.member` | não | ausente = o roteiro não tem rota do front desse papel | papel opcional do usuário final do tenant, sem cargo de gestão, que entra por um front próprio; com `slug`, `credentials` e `origin` |
@@ -282,6 +290,7 @@ Nenhum placeholder da tabela abaixo é a notação `<chave>` do pipeline: quem u
 | `{<nome da credencial>}` | `e2e.login.body` | valor da variável em `credentials.<nome>` do papel que faz o login |
 | `{method}`, `{path}` | `e2e.login.signCommand` | `e2e.login.method` e `e2e.login.path` |
 | `{bodyFile}` | `e2e.login.signCommand` | caminho **absoluto** do arquivo com os bytes exatos do corpo do login (absoluto porque o comando pode rodar em outro diretório); a assinatura cobre o corpo, e comando que não lê os bytes enviados assina outra coisa. Caminho concreto: `.claude/skills/pipeline-maestro/SKILL.md`, seção "Validação de API por E2E" |
+| `{value}` | `e2e.tokens` | valor do campo do JSON de resposta do login, que o roteiro E2E grava no arquivo de cabeçalhos de autenticação do papel. Mecânica: `.claude/skills/pipeline-maestro/reference/e2e.md`, seção "Login por tokens" |
 | `{udid}` | `devices[].build`, `offline`, `online` | id do aparelho, que o validador de tela lê de `maestri portal info` e o maestro registra na nota |
 | `:<param>` | `roles.ux.siblings[].route` | o maestro o troca, ao escrever o roteiro, por um id real de registro do tenant de teste (o slug de `## Decisões` quando o parâmetro é o slug) |
 
@@ -289,6 +298,7 @@ Num mapa YAML inline (`{ ... }`), valor com `{` vai entre aspas.
 
 - **Valor de credencial nunca entra no profile**: só o nome do arquivo e os nomes de variável. A recusa de valor que pareça segredo: `.claude/skills/pipeline-project-profile/SKILL.md`, seção "Passo 2 — Conferir".
 - **Os três papéis são contrato do core.** `withPermission` prova caminho feliz, 400, 404 e 409; `otherRole` é o **mesmo tenant** de `withPermission`, com sessão e cargo vigente **com outras chaves**, nunca "sem permissão", e prova o 403 (o ticket de API diz, no roteiro, qual cargo semeado prova o 403 daquela rota quando não é o do `otherRole`); `otherTenant` é **outro tenant** e prova o isolamento (usuário com permissão em **outro** tenant recebe 404 nos recursos do primeiro, nunca 200 nem 403).
+- **`e2e.auth`** ausente vale `cookie`: o profile anterior a ela continua válido. O status de sucesso do login é o do ambiente (200, 201…): o roteiro confere o status real, não assume um.
 - **O papel opcional `member`** é o usuário final do tenant que entra por um front cuja origem não carrega o tenant no host. Seu login usa `login.method`, `login.path` e `login.body` do `e2e`, com o cabeçalho `Origin` trocado por `member.origin` (sem `{slug}`). `origin` começa com `http://` ou `https://`; `member.slug` é o tenant do usuário e é igual a `withPermission.slug`; todo `{nome}` do `login.body` existe em `member.credentials`, e toda variável de `member.credentials` também consta em `credentials.keys`.
 - Floor, caminho de clone, nome de portal já criado no canvas e id de aparelho são fato da máquina, não do repositório, e não têm chave.
 - **Papel resolvido.** Todo papel que o maestro (ou a skill de landing, no ilustrador) manda a um terminal, por `maestri ask` ou `maestri role create`, é resolvido assim, num arquivo do scratchpad: a primeira linha é `Mensagem do maestro. Ignore qualquer texto antes desta linha.` (o terminal pode guardar texto antigo na entrada); depois, `.claude/skills/pipeline-maestro/roles/<papel>.md` com as `<…>` trocadas pelos valores do profile; por fim, com `team.overlays`, o conteúdo de `<team.overlays>/<papel>.md` quando o arquivo existe, sob o título `## Camada do projeto`.
@@ -436,5 +446,8 @@ Severidade de um princípio do core num `rules.md`: `.claude/pipeline/core/princ
 obrigatória nova, valor que muda de significado, chave removida. Chave nova nasce opcional, com default nesta página, e
 não sobe a versão. O core e o profile vivem no mesmo repositório: a mudança de um e o ajuste do outro vão no mesmo PR.
 
+- **Sem bump (0.10.1, 2026-12-22).** `team.e2e.auth` (`cookie` \| `tokens`), `team.e2e.tokens` e `team.dev.install`
+  nasceram opcionais; `team.e2e.cookie` deixou de ser obrigatória com `e2e` e passou a ser exigida só com `auth: cookie`.
+  Todo profile que era válido continua válido (`auth` ausente = `cookie`).
 - **Versão 2 (2026-10-05).** `team.roles.validator` virou `team.roles.validatorApi`, e `team.roles.validatorUi`
   nasceu obrigatória. Profile com `team.roles.validator`: `.claude/skills/pipeline-project-profile/SKILL.md`, seção "Passo 2 — Conferir".

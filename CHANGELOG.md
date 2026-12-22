@@ -2,6 +2,29 @@
 
 Semver: quebra do contrato do profile sobe o major; skill, regra ou chave opcional nova sobe o minor; correção sobe o patch. Cada versão diz o que o projeto precisa fazer ao atualizar.
 
+## 0.10.1 — 2026-12-22
+
+**Login por tokens no E2E, instalação de dependências no worktree e floor polyrepo fora do git.** Três peças que projetos já usavam numa cópia manual do core entraram no toolkit, para um projeto polyrepo instalar a versão sem perder nada. Mudança aditiva: todo profile da 0.10.0 continua válido sem edição.
+
+- **Login por tokens** (`team.e2e.auth`, `cookie` \| `tokens`, default `cookie`; `team.e2e.tokens`; `core/profile-schema.md`, seção "`team`"): API cujo login devolve tokens no JSON, e não cookie de sessão. `team.e2e.tokens` mapeia cada campo da resposta a um cabeçalho (`<campo>: "<Nome-do-Cabeçalho>: <modelo com {value}>"`). `team.e2e.cookie` passa a ser exigida só com `auth: cookie` e é recusada com `tokens`.
+  - O `pipeline-project-profile` recusa `auth` fora de `cookie`/`tokens`, `cookie` e `tokens` trocados, `tokens` vazio e valor sem `{value}`, sem repetir o valor.
+  - O doctor (item 23) confere a forma do login pelas recusas do Passo 2.
+  - O roteiro (`reference/validacao-api.md`, passo 7; motivos em `reference/e2e.md`, seção "Login por tokens") não usa jar. O login grava a resposta em `<papel>.login.out`; na mesma linha, com `&&`, um `jq -er '.<campo> | strings | "<modelo>"'` por entrada monta `<papel>.auth.headers`, e campo ausente para a cadeia sem escrever nada. Cada passo autenticado manda `-H @<papel>.auth.headers`. O status de sucesso do login é o real do ambiente.
+  - O roteiro segue sem `$(…)` nem `rm`, e o maestro apaga a pasta da rodada como antes. O validador de API nunca abre a resposta do login nem o arquivo de cabeçalhos de autenticação (`roles/validador-api.md`). Arquivo de cabeçalhos reaproveitado entra na armadilha do jar.
+- **`team.dev.install`** (opcional, sem default): comando que instala as dependências num worktree recém-criado, sem rede pesada. O `pipeline-project-profile` recusa a chave presente e vazia. O doctor dá `AVISO` com `topology: polyrepo` e sem a chave ("worktree novo sem instalação de dependências").
+- **Floor polyrepo fora do git** (`reference/setup.md`, seção "Floor polyrepo fora do git"; `SKILL.md`, "Setup do time", passo 2): quando o diretório de trabalho do Maestri, o pai dos checkouts, não é repositório git.
+  - `maestri floor create "<nome>" --no-git` e, por repositório da pilha, `git worktree add --detach <raiz do floor>/<dir> origin/<branches.base>`, seguido de `team.dev.install`.
+  - Um executor por repositório (`[EXECUTOR <dir>] <ferramenta>`), e o `roles/executor.md` o prende ao worktree do repositório dele.
+  - Desmontagem só a pedido do humano: `git worktree remove` em cada worktree, depois de conferir que não há trabalho sem push.
+  - Monorepo, ou polyrepo cujo diretório de trabalho é repositório git, segue com o `maestri floor create` de antes.
+- Spec nova: `tests/polyrepo-tokens.test.mjs`.
+
+**Ao atualizar:** nada muda num profile sem as chaves novas (`auth` ausente vale `cookie`). Para usar as peças:
+1. com login por tokens, troque `team.e2e.cookie` por `team.e2e.auth: tokens` e `team.e2e.tokens`, uma entrada por campo da resposta do login;
+2. com dependências a instalar num worktree novo, declare `team.dev.install`;
+3. projeto que mantinha uma cópia manual dessas peças no `.claude/` volta ao core: o `install.mjs` substitui os arquivos do toolkit, e o profile não muda;
+4. rode `/pipeline-doctor` (item 23).
+
 ## 0.10.0 — 2026-12-17
 
 **Time versionado: camada do projeto por papel, PO opcional, economia do designer e regras de orquestração aprendidas na prática.** Parte do jeito como o time trabalhava ficava só na máquina de quem orquestra: papéis resolvidos fora do git e uma nota do Maestri com as regras aprendidas. O que vale para qualquer projeto entrou no toolkit; o fato de cada projeto ganhou lugar versionado no próprio repositório.

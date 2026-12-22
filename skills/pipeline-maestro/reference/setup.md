@@ -24,6 +24,25 @@ Os motivos dos passos de `.claude/skills/pipeline-maestro/SKILL.md`, seção "Se
 - A raiz do clone vai para `## Decisões`, para uma sessão nova achá-la sem o histórico (os `udid` e o slug do tenant já estão lá).
 - Floor que já existe (retomada, demanda nova) se reaproveita. Antes do primeiro despacho, deixe o clone na base atualizada: `git switch <branches.base> && git pull --ff-only` na raiz do clone. Clone com mudança local → pare e pergunte ao humano; nunca descarte.
 
+## Floor polyrepo fora do git
+
+Passos dos passos 2 e 3 de `.claude/skills/pipeline-maestro/SKILL.md`, seção "Setup do time", quando o diretório de trabalho do Maestri (o pai dos checkouts) não está em nenhum repositório git e `maestri floor create` não tem o que clonar. Monorepo, ou polyrepo cujo diretório de trabalho é um repositório git: o passo 2 da skill, sem nada daqui.
+
+Notação: `<ground>` é o diretório de trabalho do Maestri, o pai de `<raiz>`; `<dir>` é o `dir` do item de `workspace.repos` (ou o nome curto do `repo`), e o checkout principal de cada repositório é `<ground>/<dir>`; `<raiz do floor>` é a raiz que `maestri floor list` informa.
+
+1. **Floor.** `maestri floor create "<nome>" --no-git`. Grave `<raiz do floor>` em `## Decisões`.
+2. **Repositórios.** Os da pilha: o de cada ticket dela, o repositório de que os outros dependem (a API) primeiro e o cliente como dependente (um ticket, um repositório).
+3. **Worktree.** Para cada repositório da pilha, a partir da base buscada:
+   ```bash
+   git -C <ground>/<dir> fetch origin
+   git -C <ground>/<dir> worktree add --detach <raiz do floor>/<dir> origin/<branches.base>
+   ```
+   `--detach` porque a branch da pilha quem cria é o `/pipeline-execute`, e porque a `<branches.base>` já está no checkout principal (o git não põe a mesma branch em dois worktrees). Worktree que já existe (retomada, demanda nova) se reaproveita: `git -C <raiz do floor>/<dir> fetch origin` e `git -C <raiz do floor>/<dir> switch --detach origin/<branches.base>`; worktree com mudança local → pare e pergunte ao humano; nunca descarte.
+4. **Dependências.** Com `<team.dev.install>`, rode-o dentro de `<raiz do floor>/<dir>` depois de criar o worktree; sem a chave, o worktree já tem de ter as dependências. Falha → pare e mostre a saída.
+5. **Executor por repositório.** Um por repositório da pilha, porque o `/pipeline-execute` só trabalha issue do repositório em que roda: terminal `[EXECUTOR <dir>] <team.roles.executor.tool>`, recrutado como no passo 3 da skill com `--dir <raiz do floor>/<dir>`, **sem `--role`**; os passos 4 e 5 da skill valem para cada um, e o `maestri check` confirma `<raiz do floor>/<dir>` no cabeçalho. Em "Despacho e acompanhamento", `<EXEC>` é o executor do repositório do ticket (despacho, reinício, correção, sentinela), e o `--parent` só nomeia branch do mesmo repositório.
+6. **PR de um repositório da pilha.** Os comandos de checkout principal de "PR aberto pelo executor" (`fetch`, `switch`, `rev-parse`) rodam em `git -C <ground>/<dir>` do repositório do PR.
+7. **Desmontagem**, só a pedido do humano (o floor não se apaga por conta do maestro; seção "O floor não se apaga"). Antes, em cada worktree, confira `git -C <raiz do floor>/<dir> status --short` e os commits sem push (`git -C <raiz do floor>/<dir> log --oneline HEAD --not --remotes`); trabalho não empurrado → pare e pergunte. Depois, `git -C <ground>/<dir> worktree remove --force <raiz do floor>/<dir>` em cada worktree, e só então o floor sai: sem o `worktree remove`, o repositório guarda referência a um worktree morto.
+
 ## Quem cria os portais
 
 - O validador de tela cria cada portal porque `portal create` liga o portal a quem o cria, e é ele quem o usa. O maestro e o validador de API nunca criam portal.

@@ -38,7 +38,7 @@ Detalhe: `.claude/pipeline/core/profile-schema.md` (schema com defaults e valore
 ## Passo 2 — Conferir
 
 1. Confira toda linha das tabelas abaixo, junte todas as falhas e pare com a lista exata do que falta ou está errado, antes de qualquer outra ação. Não contorne a falha adivinhando o valor: profile incompleto se corrige no profile, não na execução.
-2. A mensagem nomeia a chave (a que falta, como `team.roles.ux.audience`, ou a que guarda o valor suspeito). Nas linhas de valor suspeito (`team.credentials`, `team.e2e.users.<papel>.credentials.<nome>`, `team.e2e.login.signCommand`) a mensagem **nunca repete o valor suspeito**; as demais mensagens não têm essa regra.
+2. A mensagem nomeia a chave (a que falta, como `team.roles.ux.audience`, ou a que guarda o valor suspeito). Nas linhas de valor suspeito (`team.credentials`, `team.e2e.users.<papel>.credentials.<nome>`, `team.e2e.login.signCommand`, `team.e2e.tokens.<campo>`) a mensagem **nunca repete o valor suspeito**; as demais mensagens não têm essa regra.
 3. Grupo de tabela cuja chave está ausente é pulado: sem `team:`, `team.e2e`, `team.devices`, `seals`, `review`, `landing`, `observability` ou `design`, nada a conferir naquele grupo.
 
 Topo e combinações (sempre):
@@ -61,6 +61,7 @@ Detalhe: `.claude/skills/pipeline-project-profile/reference/motivos.md`, seção
 | Chave | Recusa quando |
 | --- | --- |
 | `team.note`, `team.dev.up` | ausente. |
+| `team.dev.install` | presente e vazio. |
 | `team.roles.maestro`, `team.roles.executor`, `team.roles.validatorApi`, `team.roles.validatorUi` | ausente ou sem `command`. |
 | `knowledge.verification` | ausente (a orquestração do time exige o critério de verificação). |
 | `team.roles.validator` | presente. Mensagem: "chave renomeada para validatorApi (profileVersion 2)". |
@@ -78,8 +79,10 @@ Detalhe: `.claude/skills/pipeline-project-profile/reference/motivos.md`, seção
 
 | Chave | Recusa quando |
 | --- | --- |
-| campos | falta `baseUrl`, `cookie`, `login.method`, `login.path`, `login.body`, ou um dos três papéis de `users` (`withPermission`, `otherRole`, `otherTenant`), cada um com `slug` e `credentials`. |
+| campos | falta `baseUrl`, `login.method`, `login.path`, `login.body`, ou um dos três papéis de `users` (`withPermission`, `otherRole`, `otherTenant`), cada um com `slug` e `credentials`. |
 | `baseUrl` | sem `http://` ou `https://`. |
+| `team.e2e.auth` | presente fora de `cookie`/`tokens` (ausente vale `cookie`). |
+| `team.e2e.cookie`, `team.e2e.tokens` | com `auth: cookie` (ou ausente), falta `cookie` ou há `tokens`; com `auth: tokens`, há `cookie`, falta `tokens`, `tokens` não é mapa com ao menos uma entrada, ou valor de entrada fora de `<Nome-do-Cabeçalho>: <modelo>` com `{value}` no modelo. A mensagem nomeia a chave inteira, como `team.e2e.tokens.<campo>`. |
 | `team.e2e.users.<papel>.credentials.<nome>` | valor que não casa `^[A-Z][A-Z0-9_]*$`; a mensagem nomeia a chave inteira, como `team.e2e.users.withPermission.credentials.cpf`. |
 | slugs | `withPermission.slug` diferente de `otherRole.slug`, ou `otherTenant.slug` igual a eles; com `member` presente, `member.slug` diferente de `withPermission.slug`. |
 | `login.body` | `{nome}` sem `credentials.<nome>` em algum dos três papéis, ou no `member` quando presente (`{slug}` não conta). |
