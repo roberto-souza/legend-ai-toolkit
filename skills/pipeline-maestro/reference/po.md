@@ -13,9 +13,9 @@ Notação: `<raiz>` é a raiz do checkout principal (`git rev-parse --show-tople
 ## Recrutar o PO
 
 1. `mkdir -p <pasta>`.
-2. Recrute **sem `--role`**, na raiz do checkout principal (ele lê o código): `maestri recruit "<PO>" --command "<team.roles.po.command>" --dir <raiz>`, com `{root}` trocado por `<raiz>`.
+2. Recrute **sem `--role`**, na raiz do checkout principal (ele lê o código): `maestri recruit "<PO>" --command "<team.roles.po.command>" --dir <raiz>`, com `{root}` e `{model}` trocados (`{root}` por `<raiz>`).
 3. O "trust this folder" se responde como nos validadores: `maestri ask "<PO>" --raw "\n"`.
-4. Com `<team.roles.po.model>` declarado, rode `maestri check "<PO>"` e confira no cabeçalho que o modelo é esse; não é → dispense e recrute de novo.
+4. Com `<team.roles.po.model>` declarado, rode `maestri check "<PO>"` e confira no cabeçalho que o modelo é o ID resolvido dele (`.claude/skills/pipeline-maestro/reference/setup.md`, seção "Modelo do maestro"); não é → dispense e recrute de novo.
 5. Mande o papel resolvido (`.claude/pipeline/core/profile-schema.md`, seção "`team`", parágrafo **Papel resolvido.**), com `<demanda>`, `<maestro>` e a pasta: `maestri ask "<PO>" "<papel>"`; só depois, a demanda completa, com os caminhos das capturas e o recorte sugerido.
 6. O PO não se conecta à nota: quem registra é o maestro.
 

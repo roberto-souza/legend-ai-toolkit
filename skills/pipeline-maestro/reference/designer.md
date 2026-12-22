@@ -7,9 +7,9 @@ Notação: `<raiz>` é a raiz do checkout principal (`git rev-parse --show-tople
 ## Recrutar o designer
 
 1. `mkdir -p <raiz>/<design.references>`.
-2. Recrute **sem `--role`**, na raiz do checkout principal (ele lê os tokens e os componentes do código): `maestri recruit "<DESIGNER>" --command "<team.roles.designer.command>" --dir <raiz>`, com `{root}` trocado por `<raiz>`. O esforço recomendado no profile é `effort: medium`.
+2. Recrute **sem `--role`**, na raiz do checkout principal (ele lê os tokens e os componentes do código): `maestri recruit "<DESIGNER>" --command "<team.roles.designer.command>" --dir <raiz>`, com `{root}` e `{model}` trocados (`{root}` por `<raiz>`). O esforço recomendado no profile é `effort: medium`.
 3. O "trust this folder" se responde como nos validadores: `maestri ask "<DESIGNER>" --raw "\n"`.
-4. Com `<team.roles.designer.model>` declarado, rode `maestri check "<DESIGNER>"` e confira no cabeçalho que o modelo é esse; não é → dispense e recrute de novo.
+4. Com `<team.roles.designer.model>` declarado, rode `maestri check "<DESIGNER>"` e confira no cabeçalho que o modelo é o ID resolvido dele (`.claude/skills/pipeline-maestro/reference/setup.md`, seção "Modelo do maestro"); não é → dispense e recrute de novo.
 5. Mande o papel `.claude/skills/pipeline-maestro/roles/designer.md` resolvido (`.claude/pipeline/core/profile-schema.md`, seção "`team`", parágrafo **Papel resolvido.**; `<design.*>`, `<team.roles.ux.audience>`, `<raiz>` e `<maestro>`, o nome do seu terminal em `maestri list`): `maestri ask "<DESIGNER>" "<conteúdo do papel>"`; só depois, a demanda.
 6. O designer não se conecta à nota: quem registra é o maestro.
 

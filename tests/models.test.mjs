@@ -4,21 +4,19 @@
  * the guard; the section of the current version is inside it.
  */
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import * as path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const TOOLKIT = fileURLToPath(new URL('..', import.meta.url));
 const VERSIONED_ID = /claude-(?:opus|sonnet|haiku|fable)-\d+-\d+/g;
-const SKIP = new Set(['.git', 'node_modules']);
-
-function files(directory = TOOLKIT) {
-  return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
-    if (SKIP.has(entry.name)) return [];
-    const full = path.join(directory, entry.name);
-    return entry.isDirectory() ? files(full) : [path.relative(TOOLKIT, full)];
-  });
+/** The files git tracks or would track: ignored local state (worktrees, agent folders) stays out. */
+function files() {
+  const listed = spawnSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: TOOLKIT, encoding: 'utf8' });
+  assert.equal(listed.status, 0, listed.stderr);
+  return listed.stdout.split('\n').filter(file => file && existsSync(path.join(TOOLKIT, file)));
 }
 
 function currentChangelog() {
