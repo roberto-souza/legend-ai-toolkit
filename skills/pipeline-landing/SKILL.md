@@ -1,11 +1,11 @@
 ---
 name: pipeline-landing
 description: |
-  Módulo de landing — conduz uma landing page do briefing aos tickets e à validação da página construída (Opus 5.5 xhigh)
+  Módulo de landing — conduz uma landing page do briefing aos tickets e à validação da página construída (Opus, xhigh)
   Use quando: "monta a landing", "quero uma landing page", "página de venda", "/pipeline-landing",
   ou quando o usuário pede para validar a landing já construída ("/pipeline-landing validar").
 argument-hint: '[descrição, ou "validar" para a página construída]'
-model: claude-opus-5-5
+model: {{models.opus}}
 effort: xhigh
 ---
 

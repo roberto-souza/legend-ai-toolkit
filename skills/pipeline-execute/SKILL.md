@@ -5,7 +5,7 @@ description: |
   Use quando: `/pipeline-execute #26`, `/pipeline-execute #26 #27 #28`, "roda o #26", "implementa esses tickets nessa ordem",
   ou quando o usuário passar número de issue com intenção de ver o código pronto agora.
 argument-hint: '#26 [#27 #28 ...] [--impl sonnet|opus|fable|haiku]'
-model: claude-opus-5-5
+model: {{models.opus}}
 effort: medium
 ---
 

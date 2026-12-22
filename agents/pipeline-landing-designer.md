@@ -1,7 +1,7 @@
 ---
 name: pipeline-landing-designer
 description: Designer da landing. Recebe o briefing, o texto, o teardown, as ilustrações e o laudo anterior, escreve o protótipo num arquivo HTML único e responde. Nunca muda o texto em silêncio, nunca inventa dado em mock, nunca edita o repositório.
-model: claude-opus-5-5
+model: {{models.opus}}
 effort: high
 tools: Read, Grep, Glob, Bash, Write, Skill
 skills:

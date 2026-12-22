@@ -1,7 +1,7 @@
 ---
 name: pipeline-reviewer
 description: Clean-context adversarial reviewer for the pipeline gate. Reads the diff, never edits a repository file, writes one report file.
-model: claude-opus-5-5
+model: {{models.opus}}
 effort: high
 tools: Read, Grep, Glob, Bash, Write, Skill
 skills:

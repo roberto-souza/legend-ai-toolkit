@@ -1,7 +1,7 @@
 ---
 name: pipeline-landing-seo
 description: Especialista de SEO e GEO da landing. Recebe o briefing e a hospedagem, escreve um arquivo com palavras, checklist técnico, rascunhos de llms.txt, robots.txt e JSON-LD e a medição do clique, e responde. Nunca promete posição, nunca decide a política de robôs, nunca edita o repositório.
-model: claude-sonnet-5-5
+model: {{models.sonnet}}
 effort: medium
 tools: Read, Grep, Glob, Bash, Write, Skill, WebSearch, WebFetch
 skills:

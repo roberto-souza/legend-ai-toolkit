@@ -1,7 +1,7 @@
 ---
 name: pipeline-ticket-writer
 description: Ticket body writer for the pipeline ticket flow. Receives one confirmed slice from the orchestrating session, reads the real files it touches, writes the issue body to the path it was given and reports back. Never creates issues, never talks to the user, never edits the repository.
-model: claude-sonnet-5-5
+model: {{models.sonnet}}
 effort: medium
 tools: Read, Grep, Glob, Bash, Write, Skill
 skills:

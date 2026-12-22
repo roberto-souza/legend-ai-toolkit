@@ -4,7 +4,7 @@ description: |
   Varredura de segurança da superfície inteira, com prova de exploração — não bloqueia nada
   Use quando: o humano pediu uma varredura de segurança.
 argument-hint: '[eixos, opcional]'
-model: claude-opus-5-5
+model: {{models.opus}}
 effort: medium
 ---
 

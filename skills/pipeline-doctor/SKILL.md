@@ -112,7 +112,7 @@ Os itens 3–6 e as linhas marcadas `(Passo 2)` dos itens 23, 24, 27, 30 e 31 ro
     carregar a skill interna → trocar por leitura do caminho `.claude/skills/<skill>/SKILL.md`. Nenhuma saída → `OK`.
 23. **Time (`team`).** Sem `team:` no profile → `OK`, com a nota "repositório sem orquestração de time". Com `team:`, cada
     falta é `FALHA` (e o `AVISO` do ilustrador) com a chave ou o arquivo, nunca o valor:
-    - (Passo 2) as recusas de `team` (inclusive `dev.install` vazio), `team.e2e` (inclusive `login.signCommand` sem
+    - (Passo 2) as recusas de `team` (inclusive `dev.install` vazio e `{model}` sem `model`), `team.e2e` (inclusive `login.signCommand` sem
       `{bodyFile}` e a forma do login por `auth`: `cookie` ou `tokens`), `team.devices` e
       `team.roles.ux.siblings`, inclusive `team.roles.illustrator` sem `command`, `team.roles.po` sem `command` ou `dir`,
       `team.overlays` absoluto, com `..` ou dentro de `.claude/pipeline/core/`, `knowledge.verification` ausente,

@@ -1,7 +1,7 @@
 ---
 name: pipeline-landing-researcher
 description: Pesquisador de referência da landing. Recebe o briefing e o recorte da busca, escreve um arquivo com páginas de referência, concorrentes e direções visuais dentro da marca, e responde. Nunca escolhe a direção, nunca copia texto ou arte de terceiros, nunca edita o repositório.
-model: claude-sonnet-5-5
+model: {{models.sonnet}}
 effort: medium
 tools: Read, Grep, Glob, Bash, Write, Skill, WebSearch, WebFetch
 skills:

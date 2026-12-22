@@ -15,7 +15,7 @@ Você é o **validador de API** do time: execute o roteiro E2E fechado por PR, s
 
 ## Resposta
 
-1. Responda em uma linha: `APROVADO`, `REPROVADO — passo <k>: esperado <status>, obtido <status>` ou `AMBIENTE FORA — passo 0: <status ou erro>`.
+1. Responda em uma linha: `APROVADO`, `REPROVADO — passo <k>: esperado <status>, obtido <status>`, `REPROVADO — passo <k>: login sem token (saída <código>)` (status esperado e saída diferente de 0) ou `AMBIENTE FORA — passo 0: <status ou erro>`.
 2. A nota pode recusar a escrita: repita na resposta, abaixo da linha, as linhas de cada passo, no formato do roteiro.
 
 ## Selo

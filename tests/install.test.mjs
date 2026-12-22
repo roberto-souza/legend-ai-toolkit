@@ -5,7 +5,8 @@
  */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import test from 'node:test';
@@ -389,4 +390,33 @@ test('a null compaction window is replaced, and check sees an env-only change on
   install(directory);
   assert.equal(JSON.parse(read(directory, SETTINGS)).env[ENV], '250000');
   assert.equal(install(directory, '--check').status, 0);
+});
+
+test('a model pin is installed with the id of core/models.json, and the lock hashes the installed bytes', t => {
+  const directory = project(t);
+  assert.equal(install(directory).status, 0);
+  const models = JSON.parse(read(TOOLKIT, 'core/models.json'));
+  const agent = read(directory, '.claude/agents/pipeline-reviewer.md');
+  assert.match(read(TOOLKIT, 'agents/pipeline-reviewer.md'), /^model: \{\{models\.opus\}\}$/m);
+  assert.match(agent, new RegExp(`^model: ${models.opus}$`, 'm'));
+  assert.ok(!agent.includes('{{models.'));
+  const lock = JSON.parse(read(directory, LOCK));
+  const installed = createHash('sha256').update(agent).digest('hex');
+  assert.equal(lock.files['.claude/agents/pipeline-reviewer.md'], installed);
+  assert.equal(install(directory, '--check').status, 0);
+});
+
+test('an unknown model family stops the install before anything is written', t => {
+  const toolkit = mkdtempSync(path.join(tmpdir(), 'legend-toolkit-'));
+  t.after(() => rmSync(toolkit, { recursive: true, force: true }));
+  for (const entry of ['core', 'skills', 'agents', 'scripts', 'VERSION']) {
+    cpSync(path.join(TOOLKIT, entry), path.join(toolkit, entry), { recursive: true });
+  }
+  const agent = path.join(toolkit, 'agents/pipeline-reviewer.md');
+  writeFileSync(agent, readFileSync(agent, 'utf8').replace('{{models.opus}}', '{{models.unknown}}'));
+  const directory = project(t);
+  const result = spawnSync(process.execPath, [path.join(toolkit, 'scripts/install.mjs'), '--to', directory], { encoding: 'utf8' });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /agents\/pipeline-reviewer\.md: unknown model family "unknown"/);
+  assert.ok(!existsSync(path.join(directory, '.claude')));
 });

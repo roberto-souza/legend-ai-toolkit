@@ -71,7 +71,7 @@ workspace:
 - Lido **só** com `topology: polyrepo`; com `monorepo` é ignorado.
 - `dir` é relativo ao pai porque o profile é versionado e caminho absoluto morre na máquina seguinte; declare-o quando o diretório do clone não for o nome curto do repositório.
 - A lista é a mesma nos profiles de todos os irmãos: o `pipeline-execute-ticket` tira dela o diretório de uma issue de outro repositório, e o `/pipeline-doctor` a confere contra os remotes.
-- **Nenhum comando do pipeline escreve num repositório irmão**: a lista serve para ler, apontar e recusar. Exceção: o floor polyrepo fora do git do maestro, que cria e remove worktrees dos irmãos e destaca o checkout principal deles (`.claude/skills/pipeline-maestro/reference/setup.md`, seção "Floor polyrepo fora do git").
+- **Nenhum comando do pipeline escreve num repositório irmão**: a lista serve para ler, apontar e recusar. Exceção: o que o floor polyrepo fora do git do maestro manda fazer nos irmãos (worktree, instalação, ambiente de dev, roteiros, branches da pilha, `gh pr edit -R`), em `.claude/skills/pipeline-maestro/reference/setup.md`, seção "Floor polyrepo fora do git".
 - Obrigatória com polyrepo: `.claude/skills/pipeline-project-profile/SKILL.md`, seção "Passo 2 — Conferir".
 
 ## `branches`
@@ -183,14 +183,14 @@ workspace:
 team:
   note: <nome da nota de estado no canvas>
   roles:
-    maestro: { tool: claude-code, model: <id>, command: <comando que sobe o terminal> }
-    executor: { tool: claude-code, model: <id>, command: <comando> }
+    maestro: { tool: claude-code, model: <família ou id>, command: <comando que sobe o terminal> }
+    executor: { tool: claude-code, model: <família ou id>, command: <comando> }
     validatorApi: { tool: <ferramenta>, effort: <esforço>, command: "<comando com {root} no lugar da raiz do checkout>" }
-    validatorUi: { tool: <ferramenta>, model: <id>, command: "<comando que sobe o validador de tela; {root} no lugar da raiz do checkout>" }
-    ticketWriter: { tool: claude-code, model: <id>, command: <comando que sobe o escritor de tickets> }
+    validatorUi: { tool: <ferramenta>, model: <família ou id>, command: "<comando que sobe o validador de tela; {root} no lugar da raiz do checkout>" }
+    ticketWriter: { tool: claude-code, model: <família ou id>, command: <comando que sobe o escritor de tickets> }
     ux:
       tool: <ferramenta>
-      model: <id>
+      model: <família ou id>
       command: "<comando que sobe a especialista de UX; {root} no lugar da raiz do checkout>"
       dir: <pasta das capturas, relativa à raiz do checkout principal>
       audience: <quem usa as telas, em uma frase>
@@ -198,9 +198,9 @@ team:
         <app>:
           - { name: <nome curto em kebab-case>, route: "<caminho no app; :param vira id real>", pattern: <rótulo do padrão> }
     validatorBackup: { tool: <ferramenta>, effort: low, command: "<comando que sobe o validador de reserva; {root} no lugar da raiz do checkout>" }
-    illustrator: { tool: <ferramenta>, model: <id>, command: "<comando que sobe o ilustrador; {root} no lugar da raiz do checkout>" }
-    designer: { tool: <ferramenta>, model: <id>, effort: medium, command: "<comando que sobe o designer, com o MCP da ferramenta de design; {root} no lugar da raiz do checkout>" }
-    po: { tool: <ferramenta>, model: <id>, command: "<comando que sobe o PO; {root} no lugar da raiz do checkout>", dir: <pasta das propostas, relativa à raiz> }
+    illustrator: { tool: <ferramenta>, model: <família ou id>, command: "<comando que sobe o ilustrador; {root} no lugar da raiz do checkout>" }
+    designer: { tool: <ferramenta>, model: <família ou id>, effort: medium, command: "<comando que sobe o designer, com o MCP da ferramenta de design; {root} no lugar da raiz do checkout>" }
+    po: { tool: <ferramenta>, model: <família ou id>, command: "<comando que sobe o PO; {root} no lugar da raiz do checkout>", dir: <pasta das propostas, relativa à raiz> }
   overlays: <pasta versionada da camada do time do projeto, relativa à raiz; ex.: .claude/pipeline/team>
   dev:
     infraRequires: <pré-requisito humano, ex.: Docker ligado>
@@ -268,7 +268,7 @@ team:
 | `e2e.baseUrl`, `e2e.login.method` | sim, com `e2e` | — | URL da API em dev (`http://` ou `https://`) e método do login |
 | `e2e.auth` | não | `cookie` | como o login devolve a sessão: `cookie` (cookie de sessão) \| `tokens` (campos do JSON de resposta, reenviados como cabeçalhos) |
 | `e2e.cookie` | sim, com `auth: cookie` | — | nome do cookie de sessão que o login devolve; com `auth: tokens`, recusada |
-| `e2e.tokens` | sim, com `auth: tokens` | — | mapa `<campo de topo do JSON de resposta do login>: "<Nome-do-Cabeçalho>: <modelo>"`, ao menos uma entrada; o nome do cabeçalho só tem letra, dígito e hífen, e o modelo, numa linha só, contém `{value}`; com `auth: cookie`, recusada |
+| `e2e.tokens` | sim, com `auth: tokens` | — | mapa `<campo de topo do JSON de resposta do login>: "<Nome-do-Cabeçalho>: <modelo>"`, ao menos uma entrada; o campo só tem letra, dígito, `_`, `.` e `-`; o nome do cabeçalho só tem letra, dígito e hífen, e o modelo, numa linha só, contém `{value}`; com `auth: cookie`, recusada. O roteiro usa `jq`: o `roles.validatorApi.command` o libera (ex.: `Bash(jq:*)`), com `jq` instalado |
 | `e2e.login.path`, `e2e.login.body` | sim, com `e2e` | — | rota do login e corpo dele, com `{nome}` resolvido por `credentials` |
 | `e2e.users.withPermission`, `otherRole`, `otherTenant` | sim, com `e2e` | — | os três papéis do E2E, cada um com `slug` e `credentials` (mapa `nome → NOME_DE_VARIAVEL`, lido de `credentials.file`; toda variável citada ali também consta em `credentials.keys`) |
 | `e2e.users.member` | não | ausente = o roteiro não tem rota do front desse papel | papel opcional do usuário final do tenant, sem cargo de gestão, que entra por um front próprio; com `slug`, `credentials` e `origin` |
@@ -277,7 +277,7 @@ team:
 
 Formato de cada item:
 
-- Papel (os quatro obrigatórios, e `roles.ticketWriter`, `roles.ux`, `roles.validatorBackup`, `roles.illustrator`, `roles.designer` e `roles.po` quando presentes): `command` obrigatório; no validador de API, no de tela, na UX, no de reserva, no ilustrador, no designer e no PO, o `command` pode levar `{root}`; `tool` (`claude-code` \| `codex` \| `antigravity`, informativo) e `effort` opcionais; `model` opcional (em `roles.ux` também), e a ausência significa "não conferir o modelo". No designer, o `effort` recomendado é `medium`: o desenho parte do sistema do projeto, e esforço maior multiplica o gasto sem melhorar a tela.
+- Papel (os quatro obrigatórios, e `roles.ticketWriter`, `roles.ux`, `roles.validatorBackup`, `roles.illustrator`, `roles.designer` e `roles.po` quando presentes): `command` obrigatório; no validador de API, no de tela, na UX, no de reserva, no ilustrador, no designer e no PO, o `command` pode levar `{root}`; `tool` (`claude-code` \| `codex` \| `antigravity`, informativo) e `effort` opcionais; `model` opcional (em `roles.ux` também), e a ausência significa "não conferir o modelo". `model` é uma família de `.claude/pipeline/core/models.json` (`opus`, `sonnet`, `haiku`), que vale o ID que o mapa lhe dá, ou um ID literal, que vale como está; onde uma skill confere `<team.roles.<papel>.model>` no cabeçalho do terminal, confere esse ID. O `command` pode levar `{model}` (`claude --model {model}`), e então o papel declara `model`. No designer, o `effort` recomendado é `medium`: o desenho parte do sistema do projeto, e esforço maior multiplica o gasto sem melhorar a tela.
 - Portal: `name` e `url` (`http://` ou `https://`) obrigatórios; `app` opcional (unidade de `issues.titleUnit`).
 - Aparelho: `name` (não repete nenhum `name` de `portals`), `app`, `platform` (`ios` \| `android`), `formFactor` (`phone` \| `tablet`), `appId` e `build` (com `{udid}`) obrigatórios; `offline` e `online` opcionais, sempre juntos e com `{udid}`: cortam e devolvem a rede **do aparelho** (o app tem de ver a rede cair; derrubar a API não serve); ausentes = o cenário offline não se aplica àquele aparelho.
 
@@ -285,6 +285,7 @@ Nenhum placeholder da tabela abaixo é a notação `<chave>` do pipeline: quem u
 
 | Placeholder | Onde | O que é |
 | --- | --- | --- |
+| `{model}` | `command` de todo papel | ID do `model` do papel (família resolvida por `.claude/pipeline/core/models.json`, ou o ID literal), que quem recruta o papel troca ao recrutá-lo, como o `{root}`; no maestro, quem o sobe |
 | `{root}` | `roles.validatorApi.command`, `roles.validatorUi.command`, `roles.ux.command`, `roles.validatorBackup.command`, `roles.illustrator.command`, `roles.designer.command`, `roles.po.command` | raiz do checkout principal, que quem recruta o papel (o maestro; no ilustrador, a skill de landing) troca ao recrutá-lo (`git rev-parse --show-toplevel`, no Ground) |
 | `{slug}` | `portals[].url`, `e2e.login.headers`, `e2e.login.body` | identificador do tenant quando o host o carrega; em `e2e`, o `slug` do papel |
 | `{<nome da credencial>}` | `e2e.login.body` | valor da variável em `credentials.<nome>` do papel que faz o login |

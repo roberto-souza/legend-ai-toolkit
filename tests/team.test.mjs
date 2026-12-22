@@ -64,5 +64,5 @@ test('the designer economy rules are where the designer and the maestro read the
   const line = 'TELA PRONTA: <demanda> — <tela> — <pasta>';
   assert.ok(role.includes(line));
   assert.ok(read('skills/pipeline-maestro/reference/designer.md').includes(line));
-  assert.match(read('core/profile-schema.md'), /designer: \{ tool: <ferramenta>, model: <id>, effort: medium,/);
+  assert.match(read('core/profile-schema.md'), /designer: \{ tool: <ferramenta>, model: <família ou id>, effort: medium,/);
 });
