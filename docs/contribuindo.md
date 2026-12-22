@@ -30,13 +30,13 @@ O detalhe das regras que o `CLAUDE.md` lista em uma linha. Leia só a seção qu
 - Correção sobe o patch.
 - Cada versão vira uma **release do GitHub** (`vX.Y.Z`), nunca só uma tag solta.
 - `tests/version.test.mjs` confere que `package.json`, badge e changelog seguem o `VERSION`.
+- No PR, o `scripts/version-guard.mjs` reprova mudança em `core/`, `skills/`, `agents/` ou `templates/` sem `VERSION` acima do da `main`.
 
 ## Modelos
 
 - O ID de cada família (`opus`, `sonnet`, `haiku`) mora só em `core/models.json`. Trocar de geração é uma linha nesse arquivo e uma release.
 - Agent ou skill fixa o modelo por família: `model: {{models.<família>}}`, linha inteira no frontmatter. O `install.mjs` a grava no projeto com o ID do mapa. Fora dessa linha, `{{models.` não aparece em arquivo que vai para o projeto: o install recusa.
 - Texto fala da família, sem número: "Opus (xhigh)". O `tests/models.test.mjs` reprova ID versionado fora do mapa; a seção do changelog da versão atual entra na conferência, as anteriores não.
-- No PR, o `scripts/version-guard.mjs` reprova mudança em `core/`, `skills/`, `agents/` ou `templates/` sem `VERSION` acima do da `main`.
 
 ## Fluxo de mudança
 

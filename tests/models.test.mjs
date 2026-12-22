@@ -54,3 +54,11 @@ test('no file outside core/models.json spells a versioned model id', () => {
     });
   assert.deepEqual(found, [], 'name the family and let core/models.json carry the id');
 });
+
+test('every recruit resolves {model} as it resolves {root}', () => {
+  const schema = readFileSync(path.join(TOOLKIT, 'core/profile-schema.md'), 'utf8');
+  const resolved = schema.split('\n').find(line => line.startsWith('- **Papel resolvido.**'));
+  assert.match(resolved, /em todo `maestri recruit` \(inclusive com `--replace`\), vai com os placeholders trocados: `\{root\}` e `\{model\}`/);
+  assert.match(schema, /\| `\{model\}` \| `command` de todo papel \|/);
+  assert.ok(readFileSync(path.join(TOOLKIT, 'skills/pipeline-maestro/SKILL.md'), 'utf8').includes('parágrafo **Papel resolvido.**'));
+});
