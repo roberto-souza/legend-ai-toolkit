@@ -75,7 +75,7 @@ Notação de `.claude/skills/pipeline-maestro/SKILL.md` (`<raiz>`, `<EXEC>`, `<g
 Passos dos passos (os números são os de `.claude/skills/pipeline-maestro/SKILL.md`):
 
 2. Com o papel declarado, recrute, **sem `--role`**, na raiz do checkout principal (`git rev-parse --show-toplevel`, no Ground):
-   `maestri recruit "[TICKET] <team.roles.ticketWriter.tool>" --command "<team.roles.ticketWriter.command>" --dir <raiz do checkout principal>`.
+   `maestri recruit "[TICKET] <team.roles.ticketWriter.tool>" --command "<team.roles.ticketWriter.command>" --dir <raiz do checkout principal>`, com `{model}` trocado (`.claude/skills/pipeline-maestro/reference/setup.md`, seção "Modelo do maestro").
    Com `<team.roles.ticketWriter.model>` declarado, rode `maestri check "[TICKET] <team.roles.ticketWriter.tool>"` e confira
    no cabeçalho do terminal que o modelo é o ID resolvido dele, como no passo **Conferir o executor.** de `.claude/skills/pipeline-maestro/SKILL.md`, seção "Setup do time"; não é → dispense e recrute de novo.
 3. Sem PO (a proposta aprovada já decidiu), antes de mandar, aponte ao humano as decisões que a demanda deixa em aberto, numa pergunta só, com a opção recomendada primeiro. Mande a demanda completa, com as respostas (com PO, o caminho da proposta aprovada), os caminhos das capturas que o humano deu e o recorte sugerido: `maestri ask "[TICKET] <team.roles.ticketWriter.tool>" "/pipeline-ticket <demanda>"`.
