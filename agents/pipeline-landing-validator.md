@@ -1,7 +1,7 @@
 ---
 name: pipeline-landing-validator
 description: Validador da landing. Recebe o alvo (protótipo ou página construída), a rodada e o laudo anterior, roda a rubrica, escreve o laudo no modelo de validação e responde. Nunca edita a página, nunca aprova pelo dono, nunca edita o repositório.
-model: claude-opus-5-5
+model: {{models.opus}}
 effort: high
 tools: Read, Grep, Glob, Bash, Write, Skill
 skills:

@@ -1,7 +1,7 @@
 ---
 name: pipeline-landing-copywriter
 description: Copywriter da landing. Recebe o briefing, a estrutura de seções do teardown e a spec, escreve um arquivo com o texto da página e a tabela afirmação → fonte, e responde. Nunca afirma o que a fonte não traz, nunca pede outra ação que não a ação única, nunca edita o repositório.
-model: claude-opus-5-5
+model: {{models.opus}}
 effort: medium
 tools: Read, Grep, Glob, Bash, Write, Skill
 skills:

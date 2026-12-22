@@ -1,7 +1,7 @@
 ---
 name: pipeline-landing-teardown
 description: Dissecador da página-régua da landing. Recebe a URL da página-régua e a direção escolhida, baixa a página como dado, escreve um arquivo com stack, animações, seções e a tradução para a direção, e responde. Nunca executa a página, nunca copia texto, imagem ou marca dela, nunca edita o repositório.
-model: claude-sonnet-5-5
+model: {{models.sonnet}}
 effort: medium
 tools: Read, Grep, Glob, Bash, Write, Skill, WebSearch, WebFetch
 skills:

@@ -1,11 +1,11 @@
 ---
 name: pipeline-ticket
 description: |
-  Fase 1 — transforma uma demanda em tickets do GitHub prontos para agente (Opus 5.5 xhigh)
+  Fase 1 — transforma uma demanda em tickets do GitHub prontos para agente (Opus, xhigh)
   Use quando: "quero criar um ticket", "preciso de tal feature", "monta o ticket disso", "abre as issues dessa demanda",
   ou quando o usuário descreve uma demanda com intenção de virar trabalho.
 argument-hint: '[descrição da demanda]'
-model: claude-opus-5-5
+model: {{models.opus}}
 effort: xhigh
 ---
 

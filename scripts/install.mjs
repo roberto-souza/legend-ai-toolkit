@@ -12,12 +12,14 @@
  * reads `profile.yml` but never writes it, the extensions or another skill. It refuses to write through a symbolic
  * link, and validates the settings before writing anything.
  * `--check` writes nothing, prints what would change and exits 1 when anything would. Dependency free and
- * deterministic: the prompt orchestrates, this script only copies.
+ * deterministic: the prompt orchestrates, this script only copies. The one rewrite on the way is the model pin: a
+ * frontmatter line `model: {{models.<family>}}` in a shipped skill or agent is installed with the id that
+ * `core/models.json` maps the family to, because Claude Code reads `model:` literally; the lock hashes the installed
+ * bytes.
  */
 import { createHash } from 'node:crypto';
 import {
   chmodSync,
-  copyFileSync,
   existsSync,
   lstatSync,
   mkdirSync,
@@ -45,6 +47,8 @@ const HOOKS = [
   { event: 'UserPromptSubmit', matcher: undefined, command: `${GATE} authorize` },
 ];
 const RESUME_HOOK = { event: 'SessionStart', matcher: 'compact', command: `${GATE} resume` };
+const MODELS = 'core/models.json';
+const MODEL_PIN = /^model: \{\{models\.([a-z]+)\}\}$/gm;
 
 function usage() {
   process.stderr.write('Usage: node scripts/install.mjs --to <project> [--check]\n');
@@ -60,7 +64,34 @@ function readArgs(argv) {
 }
 
 function sha256(file) {
-  return createHash('sha256').update(readFileSync(file)).digest('hex');
+  return hash(readFileSync(file));
+}
+
+function hash(bytes) {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+/** Read the family → model id map of the toolkit, refusing anything but an object of non-empty strings. */
+function readModels() {
+  const models = readJson(path.join(TOOLKIT, MODELS));
+  if (!isPlainObject(models) || Object.values(models).some(id => typeof id !== 'string' || id === '')) {
+    throw new Error(`${MODELS} must map each model family to a non-empty model id`);
+  }
+  return models;
+}
+
+/** The bytes a shipped file is installed with: the source, with every `model: {{models.<family>}}` line resolved. */
+function render(source, models) {
+  const bytes = readFileSync(source);
+  if (!/\.md$/.test(source) || !bytes.includes('{{models.')) return bytes;
+
+  const file = path.relative(TOOLKIT, source);
+  const text = bytes.toString('utf8').replace(MODEL_PIN, (_, family) => {
+    if (!Object.hasOwn(models, family)) throw new Error(`${file}: unknown model family "${family}" (see ${MODELS})`);
+    return `model: ${models[family]}`;
+  });
+  if (text.includes('{{models.')) throw new Error(`${file}: {{models.…}} is only resolved as a whole "model:" line`);
+  return Buffer.from(text);
 }
 
 /** Map every shipped file to its project-relative destination, sorted. */
@@ -240,18 +271,21 @@ function readLock(project) {
 
 function plan(project) {
   const files = manifest();
+  const models = readModels();
+  const contents = new Map([...files].map(([target, source]) => [target, render(source, models)]));
   const changes = [];
 
   for (const [target, source] of files) {
     const destination = path.join(project, target);
+    const content = contents.get(target);
     assertNoLink(project, target);
 
-    if (!existsSync(destination)) changes.push({ action: 'ADD', target, source });
+    if (!existsSync(destination)) changes.push({ action: 'ADD', target, source, content });
     else if (lstatSync(destination).isDirectory()) {
-      changes.push({ action: 'REMOVE', target }, { action: 'ADD', target, source });
+      changes.push({ action: 'REMOVE', target }, { action: 'ADD', target, source, content });
     }
-    else if (sha256(destination) !== sha256(source)) changes.push({ action: 'CHANGE', target, source });
-    else if (isExecutable(destination) !== isExecutable(source)) changes.push({ action: 'MODE', target, source });
+    else if (sha256(destination) !== hash(content)) changes.push({ action: 'CHANGE', target, source, content });
+    else if (isExecutable(destination) !== isExecutable(source)) changes.push({ action: 'MODE', target, source, content });
   }
 
   const replaced = changes.filter(change => change.action === 'REMOVE').map(change => `${change.target}/`);
@@ -270,7 +304,7 @@ function plan(project) {
     JSON.stringify(
       {
         version,
-        files       : Object.fromEntries([...files].map(([target, source]) => [target, sha256(source)])),
+        files       : Object.fromEntries([...contents].map(([target, content]) => [target, hash(content)])),
         executables : [...files].filter(([, source]) => isExecutable(source)).map(([target]) => target),
       },
       null,
@@ -305,7 +339,7 @@ function apply(project, { changes, merged, settingsChanged, lock, lockChanged })
     }
 
     mkdirSync(path.dirname(destination), { recursive: true });
-    if (change.action !== 'MODE') copyFileSync(change.source, destination);
+    if (change.action !== 'MODE') writeFileSync(destination, change.content);
     chmodSync(destination, lstatSync(change.source).mode & 0o777);
   }
 

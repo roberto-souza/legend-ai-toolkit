@@ -32,6 +32,12 @@ O detalhe das regras que o `CLAUDE.md` lista em uma linha. Leia só a seção qu
 - `tests/version.test.mjs` confere que `package.json`, badge e changelog seguem o `VERSION`.
 - No PR, o `scripts/version-guard.mjs` reprova mudança em `core/`, `skills/`, `agents/` ou `templates/` sem `VERSION` acima do da `main`.
 
+## Modelos
+
+- O ID de cada família (`opus`, `sonnet`, `haiku`) mora só em `core/models.json`. Trocar de geração é uma linha nesse arquivo e uma release.
+- Agent ou skill fixa o modelo por família: `model: {{models.<família>}}`, linha inteira no frontmatter. O `install.mjs` a grava no projeto com o ID do mapa. Fora dessa linha, `{{models.` não aparece em arquivo que vai para o projeto: o install recusa.
+- Texto fala da família, sem número: "Opus (xhigh)". O `tests/models.test.mjs` reprova ID versionado fora do mapa; a seção do changelog da versão atual entra na conferência, as anteriores não.
+
 ## Fluxo de mudança
 
 - Branch e PR aqui. O `validate.yml` roda `npm test` e `npm run guard`.
@@ -56,7 +62,7 @@ O detalhe das regras que o `CLAUDE.md` lista em uma linha. Leia só a seção qu
 
 ## `install.mjs`
 
-- É determinístico: copia conteúdo e bit de execução, e remove do espaço do toolkit (`.claude/pipeline/core/`, `.claude/skills/pipeline-*`, `.claude/agents/pipeline-*.md`) o que esta versão não traz.
+- É determinístico: copia conteúdo e bit de execução (com o `model:` resolvido pelo `core/models.json`, seção "Modelos"), e remove do espaço do toolkit (`.claude/pipeline/core/`, `.claude/skills/pipeline-*`, `.claude/agents/pipeline-*.md`) o que esta versão não traz.
 - Grava o lock e mescla no `.claude/settings.json` os ganchos do gate, o `env.CLAUDE_CODE_AUTO_COMPACT_WINDOW` e, só com `team:` no profile, o gancho `SessionStart`/`compact` de retomada. O que entra ali: `core/profile-schema.md`, seção "O que o install põe no `settings.json`".
 - Recusa link simbólico e `settings.json` em formato inesperado.
 - Lê o `profile.yml`, mas nunca escreve nele, em extensão nem em skill fora de `pipeline-*`.

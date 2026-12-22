@@ -1,7 +1,7 @@
 ---
 name: pipeline-implementer
 description: Implementer for the pipeline execute flow. Receives a brief from the orchestrating session, edits the working tree, runs the loop gate and reports back. Never commits, pushes, opens a PR or touches the board.
-model: claude-sonnet-5-5
+model: {{models.sonnet}}
 effort: medium
 tools: Read, Grep, Glob, Bash, Edit, Write, Skill
 skills:

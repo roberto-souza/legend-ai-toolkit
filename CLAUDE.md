@@ -10,6 +10,7 @@ Este arquivo é índice: uma linha por regra. Abra o ponteiro só quando a taref
 - **Core neutro:** nenhum arquivo cita um projeto que usa o toolkit; `npm run guard` impõe. Detalhe: `docs/contribuindo.md`, seção "Core neutro".
 - **Antes do commit:** `npm test` e `npm run guard` verdes.
 - **Versão:** semver em `VERSION`, `package.json`, `CHANGELOG.md` e badge do `README.md`, juntos; mudança em `core/`, `skills/`, `agents/` ou `templates/` sobe a versão. Detalhe: `docs/contribuindo.md`, seção "Versão".
+- **Modelos:** o ID de cada família mora só em `core/models.json`; agent e skill usam `model: {{models.<família>}}`. Detalhe: `docs/contribuindo.md`, seção "Modelos".
 - **Fluxo de mudança:** branch e PR aqui, merge na `main`, release, `prompts/02-atualizar.md` em cada projeto; push direto na `main` só com autorização explícita. Detalhe: `docs/contribuindo.md`, seção "Fluxo de mudança".
 - **Release:** release do GitHub `vX.Y.Z`, publicada pelo humano (ou pelo agente com o pedido dele), com as notas do changelog. Detalhe: `docs/contribuindo.md`, seção "Release".
 - **`install.mjs`:** determinístico, sem dependência, nunca escreve em `profile.yml`, extensão ou skill fora de `pipeline-*`; spec em `tests/install.test.mjs`. Detalhe: `docs/contribuindo.md`, seção "`install.mjs`".

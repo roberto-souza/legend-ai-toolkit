@@ -75,9 +75,9 @@ Notação de `.claude/skills/pipeline-maestro/SKILL.md` (`<raiz>`, `<EXEC>`, `<g
 Passos dos passos (os números são os de `.claude/skills/pipeline-maestro/SKILL.md`):
 
 2. Com o papel declarado, recrute, **sem `--role`**, na raiz do checkout principal (`git rev-parse --show-toplevel`, no Ground):
-   `maestri recruit "[TICKET] <team.roles.ticketWriter.tool>" --command "<team.roles.ticketWriter.command>" --dir <raiz do checkout principal>`.
+   `maestri recruit "[TICKET] <team.roles.ticketWriter.tool>" --command "<team.roles.ticketWriter.command>" --dir <raiz do checkout principal>`, com `{model}` trocado (`.claude/skills/pipeline-maestro/reference/setup.md`, seção "Modelo do maestro").
    Com `<team.roles.ticketWriter.model>` declarado, rode `maestri check "[TICKET] <team.roles.ticketWriter.tool>"` e confira
-   no cabeçalho do terminal que o modelo é esse, como no passo **Conferir o executor.** de `.claude/skills/pipeline-maestro/SKILL.md`, seção "Setup do time"; não é → dispense e recrute de novo.
+   no cabeçalho do terminal que o modelo é o ID resolvido dele, como no passo **Conferir o executor.** de `.claude/skills/pipeline-maestro/SKILL.md`, seção "Setup do time"; não é → dispense e recrute de novo.
 3. Sem PO (a proposta aprovada já decidiu), antes de mandar, aponte ao humano as decisões que a demanda deixa em aberto, numa pergunta só, com a opção recomendada primeiro. Mande a demanda completa, com as respostas (com PO, o caminho da proposta aprovada), os caminhos das capturas que o humano deu e o recorte sugerido: `maestri ask "[TICKET] <team.roles.ticketWriter.tool>" "/pipeline-ticket <demanda>"`.
 4. **O humano responde as perguntas direto nesse terminal.** O maestro acompanha com `maestri check` e não responde por ele. Pergunta esperando o humano (`Enter to select` na tela) → `maestri notify` curto (até 500 caracteres) e uma linha no chat.
 5. Com os tickets criados, mova para `Ready` no board **só o que o humano autorizou** (`.claude/skills/pipeline-github-tickets/SKILL.md`, seção "Mover o card"); o resto fica em `Backlog`.
@@ -87,7 +87,7 @@ Passos dos passos (os números são os de `.claude/skills/pipeline-maestro/SKILL
 
 Passos dos passos (os números são os de `.claude/skills/pipeline-maestro/SKILL.md`):
 
-2. Recrute **sem `--role`**: `maestri recruit "[VALIDADOR 2] <team.roles.validatorBackup.tool>" --command "<team.roles.validatorBackup.command>" --dir <raiz do checkout principal>`, com `{root}` trocado pela raiz do checkout principal (`git rev-parse --show-toplevel`, no Ground); o "trust this folder" se responde com `maestri ask "<terminal>" --raw "\n"`.
+2. Recrute **sem `--role`**: `maestri recruit "[VALIDADOR 2] <team.roles.validatorBackup.tool>" --command "<team.roles.validatorBackup.command>" --dir <raiz do checkout principal>`, com `{root}` e `{model}` trocados (`{root}` pela raiz do checkout principal, `git rev-parse --show-toplevel` no Ground); o "trust this folder" se responde com `maestri ask "<terminal>" --raw "\n"`.
 3. Mande por `maestri ask` o papel de quem caiu, resolvido: `.claude/skills/pipeline-maestro/roles/validador-api.md` ou `.claude/skills/pipeline-maestro/roles/validador-ui.md`.
 4. Ligue-o à nota, como os validadores principais: `maestri connect "[VALIDADOR 2] <team.roles.validatorBackup.tool>" "<team.note>"`.
 5. Despache a ele o mesmo roteiro, com o comando de selo do papel que substitui (passo 8 de `.claude/skills/pipeline-maestro/SKILL.md`, seção "Roteamento por tipo de PR").

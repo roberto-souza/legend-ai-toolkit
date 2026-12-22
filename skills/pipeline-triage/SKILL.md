@@ -2,11 +2,11 @@
 name: pipeline-triage
 description: |
   Módulo de triagem de erros de produção — lê as issues do provedor de observabilidade, classifica, agrupa por causa e,
-  com o OK do humano, abre os tickets pelo `/pipeline-ticket`; só leitura no provedor (Opus 5.5 xhigh)
+  com o OK do humano, abre os tickets pelo `/pipeline-ticket`; só leitura no provedor (Opus, xhigh)
   Use quando: "triagem do Sentry", "o que quebrou em produção", "olha os erros de produção", `/pipeline-triage <ID>`,
   ou quando o usuário passar um id de issue do provedor com intenção de entender ou corrigir o erro.
 argument-hint: '[id da issue no provedor, opcional]'
-model: claude-opus-5-5
+model: {{models.opus}}
 effort: xhigh
 ---
 
