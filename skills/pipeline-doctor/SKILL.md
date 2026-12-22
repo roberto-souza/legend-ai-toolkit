@@ -140,8 +140,8 @@ Os itens 3–6 e as linhas marcadas `(Passo 2)` dos itens 23, 24, 27, 30 e 31 ro
       "ferramenta de captura não encontrada: <palavra>"; a recusa de `{scenarios}`, `{sha}`, `{out}` e `{root}` vem do Passo 2;
     - notas `OK`: sem `team.e2e` "sem validação de API por E2E"; sem `team.devices` "sem validação de app"; aparelho sem
       `offline` "cenário offline sem corte de rede em <name>"; sem `team.roles.ux` "sem validação de UX"; sem
-      `team.roles.ux.siblings` "UX sem telas irmãs"; sem `team.roles.illustrator` "sem ilustrador no Maestri"; sem
-      `team.dev.install` "o clone já tem as dependências";
+      `team.roles.ux.siblings` "UX sem telas irmãs"; sem `team.roles.illustrator` "sem ilustrador no Maestri"; fora de
+      polyrepo, sem `team.dev.install` "o clone já tem as dependências";
     - `topology: polyrepo` sem `team.dev.install` → `AVISO` "worktree novo sem instalação de dependências" (motivo:
       `.claude/skills/pipeline-doctor/reference/polyrepo.md`, seção "Floor sem git (item 23)").
     - `team.roles.illustrator` declarado sem `landing:` no profile → `AVISO` "ilustrador sem módulo de landing; ninguém o

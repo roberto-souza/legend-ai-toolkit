@@ -71,7 +71,7 @@ workspace:
 - Lido **só** com `topology: polyrepo`; com `monorepo` é ignorado.
 - `dir` é relativo ao pai porque o profile é versionado e caminho absoluto morre na máquina seguinte; declare-o quando o diretório do clone não for o nome curto do repositório.
 - A lista é a mesma nos profiles de todos os irmãos: o `pipeline-execute-ticket` tira dela o diretório de uma issue de outro repositório, e o `/pipeline-doctor` a confere contra os remotes.
-- **Nenhum comando do pipeline escreve num repositório irmão**: a lista serve para ler, apontar e recusar.
+- **Nenhum comando do pipeline escreve num repositório irmão**: a lista serve para ler, apontar e recusar. Exceção: o floor polyrepo fora do git do maestro, que cria e remove worktrees dos irmãos e destaca o checkout principal deles (`.claude/skills/pipeline-maestro/reference/setup.md`, seção "Floor polyrepo fora do git").
 - Obrigatória com polyrepo: `.claude/skills/pipeline-project-profile/SKILL.md`, seção "Passo 2 — Conferir".
 
 ## `branches`
@@ -225,7 +225,7 @@ team:
     auth: cookie | tokens   # default: cookie
     cookie: <nome do cookie de sessão que o login devolve>   # só com auth: cookie
     tokens:   # só com auth: tokens
-      <campo do JSON de resposta do login>: "<Nome-do-Cabeçalho>: <modelo com {value}>"
+      <campo de topo do JSON de resposta do login>: "<Nome-do-Cabeçalho>: <modelo com {value}>"
     login:
       method: <POST>
       path: <rota do login>
@@ -268,7 +268,7 @@ team:
 | `e2e.baseUrl`, `e2e.login.method` | sim, com `e2e` | — | URL da API em dev (`http://` ou `https://`) e método do login |
 | `e2e.auth` | não | `cookie` | como o login devolve a sessão: `cookie` (cookie de sessão) \| `tokens` (campos do JSON de resposta, reenviados como cabeçalhos) |
 | `e2e.cookie` | sim, com `auth: cookie` | — | nome do cookie de sessão que o login devolve; com `auth: tokens`, recusada |
-| `e2e.tokens` | sim, com `auth: tokens` | — | mapa `<campo do JSON de resposta do login>: "<Nome-do-Cabeçalho>: <modelo>"`, ao menos uma entrada, cada modelo com `{value}`; com `auth: cookie`, recusada |
+| `e2e.tokens` | sim, com `auth: tokens` | — | mapa `<campo de topo do JSON de resposta do login>: "<Nome-do-Cabeçalho>: <modelo>"`, ao menos uma entrada; o nome do cabeçalho só tem letra, dígito e hífen, e o modelo, numa linha só, contém `{value}`; com `auth: cookie`, recusada |
 | `e2e.login.path`, `e2e.login.body` | sim, com `e2e` | — | rota do login e corpo dele, com `{nome}` resolvido por `credentials` |
 | `e2e.users.withPermission`, `otherRole`, `otherTenant` | sim, com `e2e` | — | os três papéis do E2E, cada um com `slug` e `credentials` (mapa `nome → NOME_DE_VARIAVEL`, lido de `credentials.file`; toda variável citada ali também consta em `credentials.keys`) |
 | `e2e.users.member` | não | ausente = o roteiro não tem rota do front desse papel | papel opcional do usuário final do tenant, sem cargo de gestão, que entra por um front próprio; com `slug`, `credentials` e `origin` |

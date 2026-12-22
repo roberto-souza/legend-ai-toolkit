@@ -82,7 +82,7 @@ Detalhe: `.claude/skills/pipeline-project-profile/reference/motivos.md`, seção
 | campos | falta `baseUrl`, `login.method`, `login.path`, `login.body`, ou um dos três papéis de `users` (`withPermission`, `otherRole`, `otherTenant`), cada um com `slug` e `credentials`. |
 | `baseUrl` | sem `http://` ou `https://`. |
 | `team.e2e.auth` | presente fora de `cookie`/`tokens` (ausente vale `cookie`). |
-| `team.e2e.cookie`, `team.e2e.tokens` | com `auth: cookie` (ou ausente), falta `cookie` ou há `tokens`; com `auth: tokens`, há `cookie`, falta `tokens`, `tokens` não é mapa com ao menos uma entrada, ou valor de entrada fora de `<Nome-do-Cabeçalho>: <modelo>` com `{value}` no modelo. A mensagem nomeia a chave inteira, como `team.e2e.tokens.<campo>`. |
+| `team.e2e.cookie`, `team.e2e.tokens` | com `auth: cookie` (ou ausente), falta `cookie` ou há `tokens`; com `auth: tokens`, há `cookie`, falta `tokens`, `tokens` não é mapa com ao menos uma entrada, ou valor de entrada que não casa `^[A-Za-z0-9-]+: .*\{value\}.*$` numa linha só. A mensagem nomeia a chave inteira, como `team.e2e.tokens.<campo>`. |
 | `team.e2e.users.<papel>.credentials.<nome>` | valor que não casa `^[A-Z][A-Z0-9_]*$`; a mensagem nomeia a chave inteira, como `team.e2e.users.withPermission.credentials.cpf`. |
 | slugs | `withPermission.slug` diferente de `otherRole.slug`, ou `otherTenant.slug` igual a eles; com `member` presente, `member.slug` diferente de `withPermission.slug`. |
 | `login.body` | `{nome}` sem `credentials.<nome>` em algum dos três papéis, ou no `member` quando presente (`{slug}` não conta). |

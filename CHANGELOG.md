@@ -13,15 +13,17 @@ Semver: quebra do contrato do profile sobe o major; skill, regra ou chave opcion
   - O roteiro segue sem `$(…)` nem `rm`, e o maestro apaga a pasta da rodada como antes. O validador de API nunca abre a resposta do login nem o arquivo de cabeçalhos de autenticação (`roles/validador-api.md`). Arquivo de cabeçalhos reaproveitado entra na armadilha do jar.
 - **`team.dev.install`** (opcional, sem default): comando que instala as dependências num worktree recém-criado, sem rede pesada. O `pipeline-project-profile` recusa a chave presente e vazia. O doctor dá `AVISO` com `topology: polyrepo` e sem a chave ("worktree novo sem instalação de dependências").
 - **Floor polyrepo fora do git** (`reference/setup.md`, seção "Floor polyrepo fora do git"; `SKILL.md`, "Setup do time", passo 2): quando o diretório de trabalho do Maestri, o pai dos checkouts, não é repositório git.
-  - `maestri floor create "<nome>" --no-git` e, por repositório da pilha, `git worktree add --detach <raiz do floor>/<dir> origin/<branches.base>`, seguido de `team.dev.install`.
-  - Um executor por repositório (`[EXECUTOR <dir>] <ferramenta>`), e o `roles/executor.md` o prende ao worktree do repositório dele.
-  - Desmontagem só a pedido do humano: `git worktree remove` em cada worktree, depois de conferir que não há trabalho sem push.
+  - Por repositório da pilha, `git worktree add --detach <ground>/worktrees/<nome>/<dir> origin/<branches.base>`, seguido do `team.dev.install` do profile daquele repositório. Depois, `maestri floor create "<nome>" --no-git` e `maestri floor set-dir "<nome>" worktrees/<nome>`: só com `--no-git` o floor trabalharia no próprio diretório de trabalho, sem isolar nada.
+  - Um executor por repositório (`[EXECUTOR <dir>] <ferramenta>`), e o `roles/executor.md` o prende ao worktree do repositório dele. A fila lê os repositórios com worktree no floor; ticket bloqueado por outro repositório espera o merge do blocker.
+  - PR de um irmão: o maestro usa `git -C <ground>/<dir> switch --detach origin/<branch>` (a branch está aberta no worktree do executor), `gh pr view -R <repo>` e o gate do próprio irmão. A regra "nenhum comando do pipeline escreve num repositório irmão" (`core/profile-schema.md`, seção "`workspace`") ganha essa exceção.
+  - Desmontagem só a pedido do humano: `git worktree remove` em cada worktree, depois de conferir que não há trabalho sem push, e `maestri floor delete "<nome>" --keep-branch`.
   - Monorepo, ou polyrepo cujo diretório de trabalho é repositório git, segue com o `maestri floor create` de antes.
 - Spec nova: `tests/polyrepo-tokens.test.mjs`.
 
 **Ao atualizar:** nada muda num profile sem as chaves novas (`auth` ausente vale `cookie`). Para usar as peças:
 1. com login por tokens, troque `team.e2e.cookie` por `team.e2e.auth: tokens` e `team.e2e.tokens`, uma entrada por campo da resposta do login;
-2. com dependências a instalar num worktree novo, declare `team.dev.install`;
+   e libere `jq` no `team.roles.validatorApi.command` (por exemplo `Bash(jq:*)` na lista de ferramentas permitidas), com `jq` instalado na máquina;
+2. com dependências a instalar num worktree novo, declare `team.dev.install` no profile de cada repositório;
 3. projeto que mantinha uma cópia manual dessas peças no `.claude/` volta ao core: o `install.mjs` substitui os arquivos do toolkit, e o profile não muda;
 4. rode `/pipeline-doctor` (item 23).
 

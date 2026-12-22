@@ -63,9 +63,12 @@ test('the token login writes the auth headers file without command substitution 
 test('the polyrepo floor outside git creates one worktree and one executor per repository', () => {
   assert.ok(read('skills/pipeline-maestro/SKILL.md').includes('seção "Floor polyrepo fora do git", e siga os passos'));
   const floor = section(read('skills/pipeline-maestro/reference/setup.md'), '## Floor polyrepo fora do git');
-  assert.ok(floor.includes('maestri floor create "<nome>" --no-git'));
+  assert.ok(floor.includes('maestri floor create "<nome>" --no-git` e logo depois `maestri floor set-dir "<nome>" worktrees/<nome>`'));
   assert.ok(floor.includes('worktree add --detach <raiz do floor>/<dir> origin/<branches.base>'));
-  assert.ok(floor.includes('Com `<team.dev.install>`, rode-o dentro de `<raiz do floor>/<dir>`'));
+  assert.ok(floor.includes('`<ground>/<dir>/.claude/pipeline/profile.yml`'));
+  assert.ok(floor.includes('switch --detach origin/<branch>'));
+  assert.ok(floor.includes('gh pr view <pr> -R <repo do PR>'));
+  assert.ok(floor.includes('maestri floor delete "<nome>" --keep-branch'));
   assert.ok(floor.includes('`[EXECUTOR <dir>] <team.roles.executor.tool>`'));
   assert.ok(floor.includes('worktree remove --force <raiz do floor>/<dir>'));
   assert.match(read('skills/pipeline-maestro/roles/executor.md').split('\n')[0], /só no worktree do seu/);
