@@ -18,7 +18,7 @@ Sem `-v`/`--trace` e com `-sS -o …login.out -w '%{http_code}'`, o corpo e o co
 
 Com `team.e2e.auth: tokens`, a sessão não volta em cookie: a resposta do login traz os tokens, e cada passo autenticado os reenvia por cabeçalho. Não há jar; o arquivo `<papel>.auth.headers` faz o papel dele, uma linha `Nome-do-Cabeçalho: valor` por entrada de `team.e2e.tokens`, e entra no `curl` por `-H @arquivo`.
 
-- A extração é um `jq -er` com `strings` por entrada, unida ao login por `&&`: campo ausente, nulo ou fora de texto não produz saída, o `-e` sai diferente de 0 e a cadeia para sem escrever cabeçalho vazio nem imprimir valor. Uma chamada por entrada, porque o `-e` só olha a última saída de uma chamada.
+- A extração é um `jq -er '."<campo>" | strings | …'` por entrada, unida ao login por `&&`: campo ausente, nulo ou fora de texto não produz saída, o `-e` sai diferente de 0 e a cadeia para sem escrever cabeçalho vazio nem imprimir valor. Uma chamada por entrada, porque o `-e` só olha a última saída de uma chamada.
 - O `jq` monta a linha inteira (`"<texto>\(.)<texto>"`), e não `printf` com `$(…)`, porque o roteiro não leva `$(…)` (seção "Arquivos temporários" e o passo 5 de `.claude/skills/pipeline-maestro/reference/validacao-api.md`).
 - O `>` da primeira extração zera o arquivo: um segundo login do mesmo papel não duplica cabeçalho.
 - O `curl` não falha por status HTTP: login recusado imprime o status pelo `-w`, a extração falha por falta do campo, e o validador reporta o status obtido contra o esperado.

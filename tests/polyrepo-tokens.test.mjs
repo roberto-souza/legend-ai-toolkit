@@ -51,7 +51,7 @@ test('the refusals and the doctor follow the contract', () => {
 test('the token login writes the auth headers file without command substitution or rm', () => {
   const steps = read('skills/pipeline-maestro/reference/validacao-api.md');
   const tokens = steps.slice(steps.indexOf('Com `<team.e2e.auth>` = `tokens`'), steps.indexOf('\n8. '));
-  assert.match(tokens, /jq -er '\.<campo> \| strings \| "<modelo>"'/);
+  assert.match(tokens, /jq -er '\."<campo>" \| strings \| "<modelo>"'/);
   assert.match(tokens, /-H @<raiz do checkout principal>\/\.maestri\/e2e\/pr<pr>\/<papel>\.auth\.headers/);
   assert.doesNotMatch(tokens, /\$\(|\brm\b|-delete/);
   const e2e = read('skills/pipeline-maestro/reference/e2e.md');
